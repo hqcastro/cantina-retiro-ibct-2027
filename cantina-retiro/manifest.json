@@ -1,0 +1,18 @@
+{
+  "name": "Cantina do Retiro IBCT 2027",
+  "short_name": "Cantina Retiro",
+  "description": "Controle offline de contas, fichas e consumo da Cantina do Retiro",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
