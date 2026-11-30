@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cantina do Retiro — IBCT 2027</title>
+  <title>Cantina do Retiro</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#1e3a8a">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,8 +14,8 @@
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font: 16px Arial, sans-serif; max-width: 1000px; margin: 24px auto; padding: 0 16px; color: #111827; }
-    section { border: 1px solid #ccc; border-radius: 8px; padding: 16px; margin: 14px 0; background: #fff; }
+    body { font: 16px Arial, sans-serif; max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+    section { border: 1px solid #ccc; border-radius: 8px; padding: 16px; margin: 14px 0; }
     input, select, button { font: inherit; padding: 8px; margin: 4px 2px; }
     button { cursor: pointer; }
     .linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -23,98 +23,133 @@
     .pequeno { color: #555; font-size: 0.9em; }
     .negativo { color: #b91c1c; font-weight: bold; }
     .positivo { color: #15803d; font-weight: bold; }
-    .tag-produto { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #ddd; background: #f8fafc; border-radius: 6px; padding: 6px 10px; margin: 4px; font-size: 0.92em; }
-    .btn-mini { padding: 3px 8px; font-size: 0.85em; margin: 0; }
-    .btn-wpp-cobranca { background: #15803d; color: #fff; border: none; border-radius: 4px; padding: 4px 9px; margin-left: 8px; }
-    .btn-wpp-cobranca:hover { background: #166534; }
+    .grade-cardapio { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; margin-top: 8px; }
+    .item-cardapio { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid #ddd; background: #f8fafc; border-radius: 8px; padding: 8px 10px; font-size: 0.94em; transition: border-color .15s, background .15s; }
+    .item-cardapio.selecionado { border-color: #1e3a8a; background: #eff6ff; }
+    .item-check { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; min-width: 0; }
+    .item-check input[type="checkbox"] { width: 18px; height: 18px; margin: 0; cursor: pointer; accent-color: #1e3a8a; flex-shrink: 0; }
+    .item-info { display: flex; flex-direction: column; line-height: 1.25; }
+    .item-qtd { display: flex; align-items: center; gap: 3px; }
+    .item-qtd input { width: 42px; text-align: center; padding: 3px 4px; margin: 0; font-size: 0.9em; border: 1px solid #cbd5e1; border-radius: 4px; }
+    .btn-mini { padding: 3px 7px; font-size: 0.85em; margin: 0; border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; }
+    .btn-mini:hover { background: #f1f5f9; }
+    .barra-comanda { margin-top: 12px; padding: 12px; border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .btn-primario { background: #1e3a8a; color: #fff; border: none; border-radius: 6px; padding: 9px 14px; font-weight: bold; }
+    .btn-primario:hover { background: #1e40af; }
+    .btn-primario:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-whats { background: #16a34a; color: #fff; border: none; border-radius: 5px; padding: 5px 10px; font-size: 0.86em; font-weight: bold; margin-left: 8px; }
+    .btn-whats:hover { background: #15803d; }
     #leitor { max-width: 420px; margin-top: 10px; }
     table { border-collapse: collapse; width: 100%; margin-top: 10px; }
     td, th { border-bottom: 1px solid #ddd; text-align: left; padding: 7px; }
-    #telaLogin { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
-    #telaLogin[hidden] { display: none; }
-    .login-card { background: #fff; padding: 24px; border-radius: 12px; max-width: 380px; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
-    .login-card input { width: 100%; box-sizing: border-box; margin: 6px 0 12px; }
-    .login-card button { width: 100%; background: #1e3a8a; color: #fff; border: none; border-radius: 6px; padding: 10px; font-weight: bold; }
+      .sync-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 0.9em; }
+    .sync-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-weight: bold; font-size: 0.85em; }
+    .sync-ok { background: #dcfce7; color: #166534; }
+    .sync-wait { background: #fef3c7; color: #92400e; }
+    .sync-err { background: #fee2e2; color: #991b1b; }
+    .auth-gate { position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, 0.88); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .auth-card { background: #fff; color: #0f172a; max-width: 380px; width: 100%; border-radius: 12px; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+    .auth-card h2 { margin-top: 0; font-size: 1.25em; color: #1e3a8a; }
+    .auth-card input { width: 100%; box-sizing: border-box; margin: 6px 0 12px; }
   </style>
 </head>
 <body>
-  <div id="telaLogin">
-    <div class="login-card">
-      <h2 style="margin-top:0;">Cantina — Retiro IBCT 2027</h2>
-      <p class="pequeno">Informe seu nome de operador e a senha da equipe para sincronizar os lançamentos.</p>
-      <form id="formLogin">
-        <label>Seu nome (operador):
-          <input id="loginOperador" placeholder="Ex.: João / Maria" required>
-        </label>
-        <label>Senha da equipe:
-          <input id="loginSenha" type="password" placeholder="Senha" required>
-        </label>
-        <button type="submit">Entrar no Caixa</button>
-      </form>
+  <h1>Cantina do Retiro</h1>
+  <div class="sync-bar">
+    <div>
+      <span id="statusSync" class="sync-badge sync-wait">Conectando ao Supabase...</span>
+      <span id="infoOperador" class="pequeno" style="margin-left:8px;"></span>
+      <span id="statusOffline" class="pequeno" style="margin-left:8px;"></span>
+    </div>
+    <div class="linha" style="gap:6px;">
+      <button type="button" id="btnSyncAgora" class="btn-mini">Sincronizar agora</button>
+      <button type="button" id="btnTrocarOp" class="btn-mini">Trocar operador</button>
     </div>
   </div>
-
-  <h1>Cantina do Retiro</h1>
-  <p class="pequeno">
-    <span id="infoOperador"></span>
-    <span id="statusSync" style="font-weight:bold;"></span> ·
-    <span id="statusOffline"></span>
-  </p>
 
   <section>
     <h2>1. Criar conta</h2>
     <form id="formConta" class="linha">
       <input id="nomeConta" placeholder="Nome da família ou pessoa" required>
+      <input id="whatsConta" type="tel" placeholder="WhatsApp (opcional, com DDD)">
       <select id="modoConta">
         <option value="fiado">Pagar no encerramento</option>
         <option value="pre-pago">Pré-pago</option>
       </select>
-      <label class="linha" style="gap:4px;">
-        <span>R$</span>
-        <input id="cargaInicial" type="number" min="0" step="0.01" placeholder="Valor Pré-Pago (R$)">
-      </label>
+      <label for="cargaInicial" class="pequeno" style="font-weight:bold;color:#1e293b;">Carga de Valor Pré-pago:</label>
+      <select id="cargaInicial">
+        <option value="0">Sem carga inicial (R$ 0,00)</option>
+        <option value="5">R$ 5,00</option>
+        <option value="10">R$ 10,00</option>
+        <option value="15">R$ 15,00</option>
+        <option value="20">R$ 20,00</option>
+        <option value="25">R$ 25,00</option>
+        <option value="30">R$ 30,00</option>
+        <option value="35">R$ 35,00</option>
+        <option value="40">R$ 40,00</option>
+        <option value="45">R$ 45,00</option>
+        <option value="50">R$ 50,00</option>
+        <option value="55">R$ 55,00</option>
+        <option value="60">R$ 60,00</option>
+        <option value="65">R$ 65,00</option>
+        <option value="70">R$ 70,00</option>
+        <option value="75">R$ 75,00</option>
+        <option value="80">R$ 80,00</option>
+        <option value="85">R$ 85,00</option>
+        <option value="90">R$ 90,00</option>
+        <option value="95">R$ 95,00</option>
+        <option value="100">R$ 100,00</option>
+        <option value="outro">Outro valor...</option>
+      </select>
+      <input id="cargaOutro" type="number" min="0.01" step="0.01" placeholder="Outro valor (R$)" hidden style="width:140px;">
       <button type="submit">Criar conta</button>
     </form>
+    <div class="linha" style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;">
+      <span class="pequeno"><strong>Importar do Retiro (com WhatsApp):</strong></span>
+      <button type="button" id="btnImportarSupabase" class="btn-primario" style="padding:6px 12px;font-size:0.9em;">Importar inscritos (Supabase)</button>
+      <button type="button" id="btnImportarCsv" style="padding:6px 12px;font-size:0.9em;">Importar CSV do Retiro</button>
+      <input type="file" id="inputCsvRetiro" accept=".csv,text/csv" hidden>
+    </div>
   </section>
 
   <section>
     <h2>2. Cadastrar participante</h2>
     <form id="formPessoa" class="linha">
       <input id="nomePessoa" placeholder="Nome do participante" required>
+      <input id="whatsPessoa" type="tel" placeholder="WhatsApp (opcional, com DDD)">
       <select id="contaPessoa" required></select>
       <button type="submit">Cadastrar participante</button>
-      <button id="btnImportarRetiro" type="button">Importar inscritos do Retiro</button>
     </form>
     <div id="pessoas"></div>
   </section>
 
   <section>
-    <h2>3. Cardápio e produtos</h2>
+    <h2>3. Cardápio e seleção rápida para comanda</h2>
     <form id="formProduto" class="linha">
       <input id="nomeProduto" placeholder="Novo produto" required>
       <input id="precoProduto" type="number" min="0.01" step="0.01" placeholder="Preço" required>
       <button type="submit">Adicionar produto</button>
       <button id="btnRestaurarCardapio" type="button">Restaurar cardápio padrão</button>
-      <button id="btnLimparCardapio" type="button">Limpar cardápio</button>
     </form>
-    <p class="pequeno">Toque em "Editar" para mudar nome/preço, "Pausar" quando esgotar, ou "×" para remover:</p>
-    <div id="listaProdutos"></div>
-  </section>
-
-  <section>
-    <h2>4. Lançar consumo</h2>
-    <div class="linha">
-      <select id="pessoaConsumo"></select>
-      <select id="produtoConsumo"></select>
-      <input id="quantidade" type="number" min="1" value="1">
-      <button id="btnConsumo" type="button">Lançar consumo</button>
-      <button id="btnLer" type="button">Ler QR Code</button>
+    <p class="pequeno">Marque as caixas dos itens consumidos, ajuste a quantidade e clique em <strong>Lançar na comanda</strong> (ou toque em "Editar" / "×" para gerenciar o cardápio):</p>
+    <div id="listaProdutos" class="grade-cardapio"></div>
+    <div class="barra-comanda">
+      <div class="linha" style="flex:1;min-width:240px;">
+        <label for="pessoaComandaRapida"><strong>Comanda:</strong></label>
+        <select id="pessoaComandaRapida" style="flex:1;min-width:180px;"></select>
+        <button id="btnLer" type="button">Ler QR Code</button>
+      </div>
+      <div class="linha">
+        <span id="resumoSelecao" style="font-weight:bold;color:#1e3a8a;">0 itens — R$ 0,00</span>
+        <button id="btnLancarSelecionados" type="button" class="btn-primario" disabled>Lançar na comanda</button>
+        <button id="btnLimparSelecao" type="button">Limpar</button>
+      </div>
     </div>
     <div id="leitor" hidden></div>
   </section>
 
   <section>
-    <h2>5. Registrar pagamento ou recarga</h2>
+    <h2>4. Registrar pagamento ou recarga</h2>
     <form id="formPagamento" class="linha">
       <select id="contaPagamento" required></select>
       <input id="valorPagamento" type="number" min="0.01" step="0.01" placeholder="Valor" required>
@@ -139,7 +174,7 @@
   </section>
 
   <section>
-    <h2>6. Resumo das contas e encerramento</h2>
+    <h2>5. Resumo das contas e encerramento</h2>
     <div class="linha">
       <button id="btnExportar" type="button">Exportar CSV (Excel)</button>
       <button id="btnLimpar" type="button">Zerar tudo</button>
@@ -183,16 +218,11 @@
       });
     }
 
-    const SUPABASE_CONFIG = {
-       url: "https://" + "potijcpswtjttvwrlvto.supabase.co",
-      anonKey: "sb_publishable_qGvw72g8ub1MuUdcrUldgg_jAXTNH0E",
-      senhaEquipe: "2027"
-    };
-
     const STORAGE_KEY = "cantina_retiro_2027_v1";
-    const SYNC_PENDENTE_KEY = "cantina_sync_pendente_v1";
-    const SESSION_OP_KEY = "cantina_operador_2027";
-    const SESSION_AUTH_KEY = "cantina_auth_2027";
+    const SYNC_QUEUE_KEY = "cantina_sync_queue_v1";
+    const AUTH_SESSION_KEY = "cantina_team_auth_v1";
+    const SUPABASE_PIN = "2027";
+
 
     const CARDAPIO_INICIAL = [
       { id: "PR_AGUA_SEM", nome: "Água Mineral (sem gás)", preco: 3.00 },
@@ -213,27 +243,394 @@
       return CARDAPIO_INICIAL.map(p => ({ ...p }));
     }
 
-    const salvoLocal = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    let estado = salvoLocal || {
+    let estado = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
       contas: [],
       pessoas: [],
       produtos: clonarCardapio(),
       movimentos: []
     };
 
-    if (!salvoLocal && (!estado.produtos || estado.produtos.length === 0)) {
+    if (!estado.produtos || estado.produtos.length === 0) {
       estado.produtos = clonarCardapio();
     }
 
     let leitorQR = null;
-    window.cantinaSb = null;
-    let operadorAtual = sessionStorage.getItem(SESSION_OP_KEY) || "";
+    const selecaoCompra = {};
 
-    function setSyncStatus(texto, cor) {
+    function obterSelecao(id) {
+      if (!selecaoCompra[id]) selecaoCompra[id] = { checked: false, qtd: 1 };
+      return selecaoCompra[id];
+    }
+
+    function atualizarResumoSelecao() {
+      let qtdItens = 0;
+      let total = 0;
+      estado.produtos.forEach(pr => {
+        const s = selecaoCompra[pr.id];
+        if (s && s.checked && s.qtd > 0) {
+          qtdItens += s.qtd;
+          total += pr.preco * s.qtd;
+        }
+      });
+      const label = qtdItens === 1 ? "1 item" : `${qtdItens} itens`;
+      document.getElementById("resumoSelecao").textContent = `${label} — ${moeda(total)}`;
+      document.getElementById("btnLancarSelecionados").disabled = qtdItens === 0;
+    }
+
+    window.alternarItemCardapio = function(id, checked) {
+      const s = obterSelecao(id);
+      s.checked = !!checked;
+      if (s.checked && (!s.qtd || s.qtd < 1)) s.qtd = 1;
+      const card = document.getElementById("card_prod_" + id);
+      if (card) card.classList.toggle("selecionado", s.checked);
+      atualizarResumoSelecao();
+    };
+
+    window.alterarQtdCardapio = function(id, deltaOuValor, absoluto = false) {
+      const s = obterSelecao(id);
+      const novo = absoluto ? parseInt(deltaOuValor, 10) : (s.qtd || 1) + deltaOuValor;
+      s.qtd = Math.max(1, isNaN(novo) ? 1 : novo);
+      if (!absoluto && deltaOuValor > 0) s.checked = true;
+      const inp = document.getElementById("qtd_prod_" + id);
+      if (inp) inp.value = s.qtd;
+      const chk = document.getElementById("chk_prod_" + id);
+      if (chk) chk.checked = s.checked;
+      const card = document.getElementById("card_prod_" + id);
+      if (card) card.classList.toggle("selecionado", s.checked);
+      atualizarResumoSelecao();
+    };
+
+    function limparSelecaoCardapio() {
+      Object.keys(selecaoCompra).forEach(k => {
+        selecaoCompra[k] = { checked: false, qtd: 1 };
+      });
+      estado.produtos.forEach(pr => {
+        const chk = document.getElementById("chk_prod_" + pr.id);
+        const inp = document.getElementById("qtd_prod_" + pr.id);
+        const card = document.getElementById("card_prod_" + pr.id);
+        if (chk) chk.checked = false;
+        if (inp) inp.value = 1;
+        if (card) card.classList.remove("selecionado");
+      });
+      atualizarResumoSelecao();
+    }
+
+    let operadorAtual = "";
+    let sbClient = null;
+    let syncEmAndamento = false;
+    let canalRealtime = null;
+
+    function obterFilaSync() {
+      try { return JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || "[]"); }
+      catch (e) { return []; }
+    }
+
+    function salvarFilaSync(fila) {
+      localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(fila));
+      atualizarStatusSync();
+    }
+
+    function atualizarStatusSync(textoCustom, classeCustom) {
       const el = document.getElementById("statusSync");
+      const opEl = document.getElementById("infoOperador");
+      if (opEl) opEl.textContent = operadorAtual ? `Operador: ${operadorAtual}` : "";
       if (!el) return;
-      el.textContent = texto;
-      el.style.color = cor || "#15803d";
+      const fila = obterFilaSync();
+      if (textoCustom) {
+        el.textContent = textoCustom;
+        el.className = "sync-badge " + (classeCustom || "sync-wait");
+        return;
+      }
+      if (!navigator.onLine) {
+        el.textContent = fila.length ? `Offline (${fila.length} pendente(s))` : "Modo offline (sem internet)";
+        el.className = "sync-badge sync-wait";
+      } else if (fila.length > 0) {
+        el.textContent = `Sincronizando (${fila.length} pendente(s))...`;
+        el.className = "sync-badge sync-wait";
+      } else if (sbClient) {
+        el.textContent = "Sincronizado online (Supabase)";
+        el.className = "sync-badge sync-ok";
+      } else {
+        el.textContent = "Apenas local (Supabase indisponível)";
+        el.className = "sync-badge sync-err";
+      }
+    }
+
+    function getSbClient() {
+      if (sbClient) return sbClient;
+      if (window.supabase && window.supabase.createClient) {
+        sbClient = window.supabase.createClient(RETIRO_SB_URL, RETIRO_SB_KEY);
+      }
+      return sbClient;
+    }
+
+    function enfileirarSync(op) {
+      const fila = obterFilaSync();
+      const idx = fila.findIndex(x => x.tipo === op.tipo && x.id === op.id);
+      if (idx >= 0) fila[idx] = op;
+      else fila.push(op);
+      salvarFilaSync(fila);
+      processarFilaSync();
+    }
+
+    function syncProdutos() {
+      enfileirarSync({
+        tipo: "upsert",
+        id: "cnt-prods",
+        dados: { produtos: estado.produtos, updatedAt: Date.now(), operador: operadorAtual || "Equipe" }
+      });
+    }
+
+    function syncConta(conta) {
+      if (!conta || !conta.id) return;
+      enfileirarSync({
+        tipo: "upsert",
+        id: "cnt-acc-" + conta.id,
+        dados: { ...conta, updatedAt: Date.now() }
+      });
+    }
+
+    function syncPessoa(pessoa) {
+      if (!pessoa || !pessoa.id) return;
+      enfileirarSync({
+        tipo: "upsert",
+        id: "cnt-per-" + pessoa.id,
+        dados: { ...pessoa, updatedAt: Date.now() }
+      });
+    }
+
+    function syncMovimento(mov) {
+      if (!mov || !mov.id) return;
+      enfileirarSync({
+        tipo: "upsert",
+        id: "cnt-mov-" + mov.id,
+        dados: { ...mov, updatedAt: Date.now() }
+      });
+    }
+
+    async function processarFilaSync() {
+      if (syncEmAndamento || !navigator.onLine) {
+        atualizarStatusSync();
+        return;
+      }
+      const sb = getSbClient();
+      if (!sb) {
+        atualizarStatusSync();
+        return;
+      }
+      let fila = obterFilaSync();
+      if (fila.length === 0) {
+        atualizarStatusSync();
+        return;
+      }
+      syncEmAndamento = true;
+      atualizarStatusSync("Sincronizando...", "sync-wait");
+      try {
+        while (fila.length > 0) {
+          const item = fila[0];
+          if (item.tipo === "upsert") {
+            const { error } = await sb.from("config").upsert(
+              { id: item.id, dados: item.dados, updated_at: new Date().toISOString() },
+              { onConflict: "id" }
+            );
+            if (error) throw error;
+          } else if (item.tipo === "clear_all") {
+            const { error } = await sb.from("config").delete().like("id", "cnt-%").neq("id", "cnt-prods");
+            if (error) throw error;
+          }
+          fila.shift();
+          salvarFilaSync(fila);
+        }
+      } catch (err) {
+        console.warn("Falha na sincronização:", err);
+        atualizarStatusSync("Pendente de envio (sem sinal)", "sync-wait");
+      } finally {
+        syncEmAndamento = false;
+        atualizarStatusSync();
+      }
+    }
+
+    function aplicarRegistroRemoto(id, dados) {
+      if (!id || !id.startsWith("cnt-")) return false;
+      if (id === "cnt-prods") {
+        if (dados && Array.isArray(dados.produtos) && dados.produtos.length > 0) {
+          estado.produtos = dados.produtos;
+          return true;
+        }
+        return false;
+      }
+      if (id.startsWith("cnt-acc-")) {
+        if (!dados || !dados.id) return false;
+        const i = estado.contas.findIndex(c => c.id === dados.id);
+        if (i >= 0) estado.contas[i] = dados;
+        else estado.contas.push(dados);
+        return true;
+      }
+      if (id.startsWith("cnt-per-")) {
+        if (!dados || !dados.id) return false;
+        const i = estado.pessoas.findIndex(p => p.id === dados.id);
+        if (i >= 0) estado.pessoas[i] = dados;
+        else estado.pessoas.push(dados);
+        return true;
+      }
+      if (id.startsWith("cnt-mov-")) {
+        if (!dados || !dados.id) return false;
+        const i = estado.movimentos.findIndex(m => m.id === dados.id);
+        if (i >= 0) estado.movimentos[i] = dados;
+        else estado.movimentos.push(dados);
+        return true;
+      }
+      return false;
+    }
+
+    function removerRegistroRemoto(id) {
+      if (!id || !id.startsWith("cnt-")) return false;
+      if (id.startsWith("cnt-acc-")) {
+        const rawId = id.slice("cnt-acc-".length);
+        const before = estado.contas.length;
+        estado.contas = estado.contas.filter(c => c.id !== rawId);
+        return estado.contas.length !== before;
+      }
+      if (id.startsWith("cnt-per-")) {
+        const rawId = id.slice("cnt-per-".length);
+        const before = estado.pessoas.length;
+        estado.pessoas = estado.pessoas.filter(p => p.id !== rawId);
+        return estado.pessoas.length !== before;
+      }
+      if (id.startsWith("cnt-mov-")) {
+        const rawId = id.slice("cnt-mov-".length);
+        const before = estado.movimentos.length;
+        estado.movimentos = estado.movimentos.filter(m => m.id !== rawId);
+        return estado.movimentos.length !== before;
+      }
+      return false;
+    }
+
+    async function carregarDoSupabase() {
+      const sb = getSbClient();
+      if (!sb || !navigator.onLine) {
+        atualizarStatusSync();
+        return;
+      }
+      try {
+        await processarFilaSync();
+        const { data, error } = await sb.from("config").select("id, dados").like("id", "cnt-%");
+        if (error) throw error;
+        const rows = data || [];
+        const fila = obterFilaSync();
+        const temProdsRemoto = rows.some(r => r.id === "cnt-prods");
+
+        if (rows.length > 0) {
+          const contasMap = {};
+          const pessoasMap = {};
+          const movsMap = {};
+          let prodsRemoto = null;
+
+          rows.forEach(r => {
+            if (r.id === "cnt-prods" && r.dados && Array.isArray(r.dados.produtos)) {
+              prodsRemoto = r.dados.produtos;
+            } else if (r.id.startsWith("cnt-acc-") && r.dados && r.dados.id) {
+              contasMap[r.dados.id] = r.dados;
+            } else if (r.id.startsWith("cnt-per-") && r.dados && r.dados.id) {
+              pessoasMap[r.dados.id] = r.dados;
+            } else if (r.id.startsWith("cnt-mov-") && r.dados && r.dados.id) {
+              movsMap[r.dados.id] = r.dados;
+            }
+          });
+
+          // Preservar itens ainda pendentes na fila local
+          fila.forEach(item => {
+            if (item.tipo === "upsert" && item.dados) {
+              if (item.id === "cnt-prods" && Array.isArray(item.dados.produtos)) prodsRemoto = item.dados.produtos;
+              else if (item.id.startsWith("cnt-acc-")) contasMap[item.dados.id] = item.dados;
+              else if (item.id.startsWith("cnt-per-")) pessoasMap[item.dados.id] = item.dados;
+              else if (item.id.startsWith("cnt-mov-")) movsMap[item.dados.id] = item.dados;
+            }
+          });
+
+          if (prodsRemoto && prodsRemoto.length > 0) estado.produtos = prodsRemoto;
+          estado.contas = Object.values(contasMap);
+          estado.pessoas = Object.values(pessoasMap);
+          estado.movimentos = Object.values(movsMap).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          salvar();
+          atualizarTela();
+        }
+
+        if (!temProdsRemoto) {
+          syncProdutos();
+        }
+
+        if (!canalRealtime) {
+          canalRealtime = sb
+            .channel("rt-config-cantina")
+            .on("postgres_changes", { event: "*", schema: "public", table: "config" }, payload => {
+              const id = (payload.new && payload.new.id) || (payload.old && payload.old.id) || "";
+              if (!id.startsWith("cnt-")) return;
+              let mudou = false;
+              if (payload.eventType === "DELETE") {
+                mudou = removerRegistroRemoto(id);
+              } else {
+                mudou = aplicarRegistroRemoto(id, payload.new && payload.new.dados);
+              }
+              if (mudou) {
+                salvar();
+                atualizarTela();
+              }
+            })
+            .subscribe();
+        }
+        atualizarStatusSync();
+      } catch (err) {
+        console.warn("Erro ao carregar do Supabase:", err);
+        atualizarStatusSync("Erro ao conectar Supabase", "sync-err");
+      }
+    }
+
+    function solicitarAutenticacao(forcar = false) {
+      if (!forcar) {
+        try {
+          const s = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || "null");
+          if (s && s.ok && s.operador) {
+            operadorAtual = s.operador;
+            atualizarStatusSync();
+            carregarDoSupabase();
+            return;
+          }
+        } catch (e) {}
+      }
+      const gate = document.createElement("div");
+      gate.className = "auth-gate";
+      gate.innerHTML = `
+        <div class="auth-card">
+          <h2>Cantina — Acesso da Equipe</h2>
+          <p class="pequeno">Informe seu nome e o PIN da equipe para sincronizar os lançamentos em tempo real.</p>
+          <form id="formAuthCantina">
+            <label class="pequeno"><strong>Seu nome (operador do caixa):</strong></label>
+            <input id="authNomeOp" placeholder="Ex.: Maria / João" required value="${operadorAtual || ""}">
+            <label class="pequeno"><strong>PIN da equipe:</strong></label>
+            <input id="authPinOp" type="password" inputmode="numeric" placeholder="PIN (4 dígitos)" required>
+            <button type="submit" class="btn-primario" style="width:100%;">Entrar na Cantina</button>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(gate);
+      document.getElementById("authNomeOp").focus();
+      document.getElementById("formAuthCantina").addEventListener("submit", e => {
+        e.preventDefault();
+        const nome = document.getElementById("authNomeOp").value.trim();
+        const pin = document.getElementById("authPinOp").value.trim();
+        if (!nome) return alert("Informe seu nome.");
+        if (pin !== SUPABASE_PIN) return alert("PIN incorreto.");
+        operadorAtual = nome;
+        sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ ok: true, operador: nome }));
+        gate.remove();
+        atualizarStatusSync();
+        carregarDoSupabase();
+      });
+    }
+
+    function salvar() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
     }
 
     function moeda(v) {
@@ -249,167 +646,15 @@
       let pago = 0;
       estado.movimentos.forEach(m => {
         if (m.contaId === contaId) {
-          if (m.tipo === "consumo") consumido += Number(m.valor || 0);
-          if (m.tipo === "pagamento") pago += Number(m.valor || 0);
+          if (m.tipo === "consumo") consumido += m.valor;
+          if (m.tipo === "pagamento") pago += m.valor;
         }
       });
       return { consumido, pago, saldo: pago - consumido };
     }
 
-    async function salvar() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
-
-      if (!navigator.onLine || !window.cantinaSb) {
-        localStorage.setItem(SYNC_PENDENTE_KEY, "1");
-        setSyncStatus("Offline — salvo neste aparelho", "#b91c1c");
-        return false;
-      }
-
-      try {
-        const registros = [
-          { id: "cnt-prods", dados: { produtos: estado.produtos }, updated_at: new Date().toISOString() },
-          ...estado.contas.map(c => ({ id: "cnt-acc-" + c.id, dados: c, updated_at: new Date().toISOString() })),
-          ...estado.pessoas.map(p => ({ id: "cnt-per-" + p.id, dados: p, updated_at: new Date().toISOString() })),
-          ...estado.movimentos.map(m => ({ id: "cnt-mov-" + m.id, dados: m, updated_at: new Date().toISOString() }))
-        ];
-
-        const { error } = await window.cantinaSb.from("config").upsert(registros, { onConflict: "id" });
-        if (error) throw error;
-
-        localStorage.removeItem(SYNC_PENDENTE_KEY);
-        setSyncStatus("· Online", "#15803d");
-        return true;
-      } catch (err) {
-        console.error("Erro ao sincronizar com Supabase:", err);
-        localStorage.setItem(SYNC_PENDENTE_KEY, "1");
-        setSyncStatus("Offline — salvo neste aparelho", "#b45309");
-        return false;
-      }
-    }
-
-    async function carregarNuvemCantina() {
-      if (!navigator.onLine || !window.cantinaSb) return;
-      try {
-        const { data, error } = await window.cantinaSb
-          .from("config")
-          .select("id, dados")
-          .like("id", "cnt-%");
-
-        if (error) throw error;
-        if (!data || data.length === 0) {
-          setSyncStatus("· Online", "#15803d");
-          return;
-        }
-
-        const contasMap = new Map(estado.contas.map(c => [c.id, c]));
-        const pessoasMap = new Map(estado.pessoas.map(p => [p.id, p]));
-        const movsMap = new Map(estado.movimentos.map(m => [m.id, m]));
-
-        data.forEach(row => {
-          if (row.id === "cnt-prods" && row.dados && Array.isArray(row.dados.produtos)) {
-            estado.produtos = row.dados.produtos;
-          } else if (row.id.startsWith("cnt-acc-") && row.dados) {
-            contasMap.set(row.dados.id, row.dados);
-          } else if (row.id.startsWith("cnt-per-") && row.dados) {
-            pessoasMap.set(row.dados.id, row.dados);
-          } else if (row.id.startsWith("cnt-mov-") && row.dados) {
-            movsMap.set(row.dados.id, row.dados);
-          }
-        });
-
-        estado.contas = Array.from(contasMap.values());
-        estado.pessoas = Array.from(pessoasMap.values());
-        estado.movimentos = Array.from(movsMap.values());
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
-        setSyncStatus("· Online", "#15803d");
-        atualizarTela();
-      } catch (err) {
-        console.error("Erro ao carregar nuvem:", err);
-        setSyncStatus("Offline — salvo neste aparelho", "#b45309");
-      }
-    }
-
-    async function sincronizarPendenciasAoVoltar() {
-      if (!navigator.onLine || !window.cantinaSb) return;
-      if (localStorage.getItem(SYNC_PENDENTE_KEY) === "1") {
-        setSyncStatus("Internet voltou — enviando pendentes...", "#b45309");
-        await salvar();
-      }
-      await carregarNuvemCantina();
-    }
-
-    window.addEventListener("offline", () => {
-      localStorage.setItem(SYNC_PENDENTE_KEY, "1");
-      setSyncStatus("Sem internet — salvando no aparelho", "#b91c1c");
-    });
-
-    window.addEventListener("online", () => {
-      sincronizarPendenciasAoVoltar();
-    });
-
-    function iniciarConexaoCantina() {
-      if (typeof window.supabase === "undefined") {
-        setSyncStatus("Offline — modo local", "#b45309");
-        return;
-      }
-      window.cantinaSb = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
-
-      window.cantinaSb
-        .channel("rt-config-cantina")
-        .on("postgres_changes", { event: "*", schema: "public", table: "config" }, payload => {
-          const row = payload.new || payload.old;
-          if (!row || !row.id || !row.id.startsWith("cnt-")) return;
-          if (payload.eventType === "DELETE") {
-            if (row.id.startsWith("cnt-acc-")) {
-              const id = row.id.replace("cnt-acc-", "");
-              estado.contas = estado.contas.filter(c => c.id !== id);
-            } else if (row.id.startsWith("cnt-per-")) {
-              const id = row.id.replace("cnt-per-", "");
-              estado.pessoas = estado.pessoas.filter(p => p.id !== id);
-            } else if (row.id.startsWith("cnt-mov-")) {
-              const id = row.id.replace("cnt-mov-", "");
-              estado.movimentos = estado.movimentos.filter(m => m.id !== id);
-            }
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
-            atualizarTela();
-          } else {
-            carregarNuvemCantina();
-          }
-        })
-        .subscribe();
-
-      sincronizarPendenciasAoVoltar();
-    }
-
-    // === LOGIN DA EQUIPE (SENHA 2027) ===
-    function atualizarCabecalhoOperador() {
-      const el = document.getElementById("infoOperador");
-      if (el) el.textContent = operadorAtual ? `Operador: ${operadorAtual} ` : "";
-    }
-
-    if (sessionStorage.getItem(SESSION_AUTH_KEY) === "1" && operadorAtual) {
-      document.getElementById("telaLogin").hidden = true;
-      atualizarCabecalhoOperador();
-    }
-
-    document.getElementById("formLogin").addEventListener("submit", e => {
-      e.preventDefault();
-      const op = document.getElementById("loginOperador").value.trim();
-      const senha = document.getElementById("loginSenha").value.trim();
-      if (!op) return alert("Informe seu nome de operador.");
-      if (senha !== SUPABASE_CONFIG.senhaEquipe) return alert("Senha incorreta.");
-
-      operadorAtual = op;
-      sessionStorage.setItem(SESSION_OP_KEY, op);
-      sessionStorage.setItem(SESSION_AUTH_KEY, "1");
-      document.getElementById("telaLogin").hidden = true;
-      atualizarCabecalhoOperador();
-      iniciarConexaoCantina();
-    });
-
-    // === PIX PAGSEGURO (+R$ 0,98) ===
     const PIX_CANTINA_CHAVE = "+5561992869501";
+    const PIX_CANTINA_CHAVE_LEGIVEL = "(61) 99286-9501";
     const PIX_CANTINA_CENTAVOS = 0.98;
 
     function crc16Pix(str) {
@@ -437,6 +682,7 @@
     }
 
     let ultimoBrCantina = "";
+
     document.getElementById("btnPixCantina").addEventListener("click", () => {
       const v = parseFloat(document.getElementById("valorPagamento").value);
       if (!(v > 0)) return alert("Informe o valor do pagamento antes de gerar o QR Code PIX.");
@@ -456,170 +702,149 @@
 
     document.getElementById("btnCopiarPixCantina").addEventListener("click", async () => {
       if (!ultimoBrCantina) return;
-      try {
-        await navigator.clipboard.writeText(ultimoBrCantina);
-        alert("PIX Copia e Cola copiado!");
-      } catch (e) {
-        prompt("Copie o código PIX:", ultimoBrCantina);
-      }
+      try { await navigator.clipboard.writeText(ultimoBrCantina); alert("PIX Copia e Cola copiado!"); }
+      catch (e) { prompt("Copie o código PIX:", ultimoBrCantina); }
     });
 
     document.getElementById("btnFecharPixCantina").addEventListener("click", () => {
       document.getElementById("pixCantinaBox").hidden = true;
     });
 
-    // === CARDÁPIO DINÂMICO ===
-    window.editarProduto = function (id) {
+    function normalizarWhatsApp(tel) {
+      let d = String(tel || "").replace(/\D/g, "");
+      if (!d) return "";
+      if (d.length === 10 || d.length === 11) d = "55" + d;
+      return d;
+    }
+
+    window.cobrarWhatsApp = function(contaId) {
+      const conta = estado.contas.find(c => c.id === contaId);
+      if (!conta) return;
+      const r = calcularConta(conta.id);
+      if (r.saldo >= 0) return alert("Esta conta não possui saldo em aberto.");
+
+      let tel = normalizarWhatsApp(conta.whatsapp);
+      if (!tel) {
+        const pComWhats = estado.pessoas.find(p => p.contaId === conta.id && normalizarWhatsApp(p.whatsapp));
+        if (pComWhats) {
+          tel = normalizarWhatsApp(pComWhats.whatsapp);
+          conta.whatsapp = pComWhats.whatsapp;
+          salvar();
+          syncConta(conta);
+          atualizarTela();
+        }
+      }
+      if (!tel) {
+        const informado = prompt(`Informe o WhatsApp de "${conta.nome}" (com DDD, ex: 61999999999):`, "");
+        if (informado === null) return;
+        tel = normalizarWhatsApp(informado);
+        if (!tel || tel.length < 12) return alert("Número de WhatsApp inválido. Informe DDD + número.");
+        conta.whatsapp = informado.trim();
+        salvar();
+        syncConta(conta);
+        atualizarTela();
+      }
+
+      const valorDevido = Math.round(Math.abs(r.saldo) * 100) / 100;
+      const valorPix = Math.round((valorDevido + PIX_CANTINA_CENTAVOS) * 100) / 100;
+      const brCode = gerarBrCodeCantina(valorPix, "RET27CAN" + conta.id);
+
+      const msg = [
+        `Olá, *${conta.nome}*!`,
+        `Segue o resumo da *Cantina — Retiro Espiritual 2027 (IBCT)*:`,
+        ``,
+        `• Total consumido: ${moeda(r.consumido)}`,
+        `• Total pago / recarga: ${moeda(r.pago)}`,
+        `• *Saldo a pagar: ${moeda(valorDevido)}*`,
+        ``,
+        `Para pagar via *PIX PagSeguro* (chave celular *${PIX_CANTINA_CHAVE_LEGIVEL}*):`,
+        `• *Valor exato do PIX:* ${moeda(valorPix)} _(inclui +R$ 0,98 de identificação da Cantina)_`,
+        ``,
+        `*PIX Copia e Cola:*`,
+        brCode
+      ].join("\n");
+
+      window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    window.editarProduto = function(id) {
       const prod = estado.produtos.find(p => p.id === id);
       if (!prod) return;
-      const novoNome = prompt("Nome do produto:", prod.nome);
-      if (novoNome === null) return;
-      const nomeLimpo = novoNome.trim();
-      if (!nomeLimpo) return alert("Informe um nome válido.");
-
-      const novoPrecoStr = prompt(`Preço de "${nomeLimpo}" (atual: ${moeda(prod.preco)}):`, Number(prod.preco).toFixed(2));
+      const novoPrecoStr = prompt(`Novo preço para "${prod.nome}" (atual: ${moeda(prod.preco)}):`, prod.preco.toFixed(2));
       if (novoPrecoStr === null) return;
       const novoPreco = parseFloat(novoPrecoStr.replace(",", "."));
       if (isNaN(novoPreco) || novoPreco <= 0) return alert("Informe um preço válido maior que zero.");
-
-      prod.nome = nomeLimpo;
       prod.preco = novoPreco;
       salvar();
+      syncProdutos();
       atualizarTela();
     };
 
-    window.alternarPausaProduto = function (id) {
-      const prod = estado.produtos.find(p => p.id === id);
-      if (!prod) return;
-      prod.esgotado = !prod.esgotado;
-      salvar();
-      atualizarTela();
-    };
-
-    window.removerProduto = function (id) {
+    window.removerProduto = function(id) {
       const prod = estado.produtos.find(p => p.id === id);
       if (!prod) return;
       if (!confirm(`Remover "${prod.nome}" do cardápio?`)) return;
       estado.produtos = estado.produtos.filter(p => p.id !== id);
+      delete selecaoCompra[id];
       salvar();
+      syncProdutos();
       atualizarTela();
     };
 
-    // === COBRANÇA WHATSAPP COM EXTRATO + PIX ===
-    window.cobrarWhatsAppCantina = async function (contaId) {
-      const conta = estado.contas.find(c => c.id === contaId);
-      if (!conta) return;
-      const r = calcularConta(contaId);
-      if (r.saldo >= -0.004) return alert("Esta conta não possui saldo devedor.");
-
-      const devido = Math.abs(r.saldo);
-      const totalPix = Math.round((devido + PIX_CANTINA_CENTAVOS) * 100) / 100;
-      const brCode = gerarBrCodeCantina(totalPix, "RET27CAN" + conta.id);
-
-      const movs = estado.movimentos.filter(m => m.contaId === contaId);
-      const consumos = movs.filter(m => m.tipo === "consumo");
-      const pagamentos = movs.filter(m => m.tipo === "pagamento");
-
-      const linhasConsumo = consumos.map(m =>
-        `• ${m.dataHora} — ${m.descricao} (${moeda(m.valor)}) — *${m.referencia}*`
-      ).join("\n") || "• Sem itens detalhados";
-
-      const linhasPag = pagamentos.length
-        ? `\n\n*Pagamentos/Créditos já lançados:*\n` + pagamentos.map(m => `• ${m.dataHora} — ${m.descricao}: ${moeda(m.valor)}`).join("\n")
-        : "";
-
-      const msg =
-`Paz do Senhor! Segue o extrato da *Cantina — Retiro Espiritual 2027 (IBCT)* referente à conta *${conta.nome}*:
-
-*Itens consumidos:*
-${linhasConsumo}${linhasPag}
-
-*Resumo:*
-• Total consumido: ${moeda(r.consumido)}
-• Total já pago: ${moeda(r.pago)}
-• *Saldo em aberto: ${moeda(devido)}*
-
-Para quitar via *PIX PagSeguro*:
-• Chave celular: *(61) 99286-9501*
-• Valor com centavos de identificação da Cantina (+R$ 0,98): *${moeda(totalPix)}*
-
-*PIX Copia e Cola:*
-${brCode}
-
-Após o pagamento, por favor envie o comprovante por aqui. Deus abençoe!`;
-
-      const telAtual = conta.telefone || "";
-      const telInformado = prompt(
-        `Telefone com DDD para abrir o WhatsApp de "${conta.nome}" (ou deixe em branco apenas para copiar a mensagem):`,
-        telAtual
-      );
-      if (telInformado === null) return;
-
-      const digitos = telInformado.replace(/\D/g, "");
-      if (digitos) {
-        conta.telefone = telInformado.trim();
-        salvar();
-        const numWa = digitos.startsWith("55") ? digitos : "55" + digitos;
-        window.open(`https://wa.me/${numWa}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-      } else {
-        try {
-          await navigator.clipboard.writeText(msg);
-          alert("Mensagem com extrato e PIX Copia e Cola copiada! Agora é só colar no WhatsApp.");
-        } catch (e) {
-          prompt("Copie a mensagem abaixo:", msg);
-        }
-      }
-    };
-
-    // === ATUALIZAÇÃO DA TELA ===
     function atualizarTela() {
       const selContaPessoa = document.getElementById("contaPessoa");
-      const selPessoaConsumo = document.getElementById("pessoaConsumo");
-      const selProdutoConsumo = document.getElementById("produtoConsumo");
+      const selPessoaRapida = document.getElementById("pessoaComandaRapida");
       const selContaPagamento = document.getElementById("contaPagamento");
 
-      const valContaPessoa = selContaPessoa.value;
-      const valPessoaConsumo = selPessoaConsumo.value;
-      const valProdutoConsumo = selProdutoConsumo.value;
-      const valContaPagamento = selContaPagamento.value;
+      const pessoaAtual = selPessoaRapida.value;
 
       selContaPessoa.innerHTML = "";
       selContaPagamento.innerHTML = "";
       estado.contas.forEach(c => {
-        const labelModo = c.modo === "pre-pago" ? "Pré-pago" : "Pagar no encerramento";
-        selContaPessoa.add(new Option(`${c.nome} (${labelModo})`, c.id));
-        selContaPagamento.add(new Option(`${c.nome} (${labelModo})`, c.id));
+        selContaPessoa.add(new Option(`${c.nome} (${c.modo})`, c.id));
+        selContaPagamento.add(new Option(`${c.nome} (${c.modo})`, c.id));
       });
-      if (valContaPessoa) selContaPessoa.value = valContaPessoa;
-      if (valContaPagamento) selContaPagamento.value = valContaPagamento;
 
-      selPessoaConsumo.innerHTML = "";
+      selPessoaRapida.innerHTML = "";
+      if (estado.pessoas.length === 0) {
+        selPessoaRapida.add(new Option("Cadastre um participante na seção 2", ""));
+      }
       estado.pessoas.forEach(p => {
         const conta = estado.contas.find(c => c.id === p.contaId);
-        selPessoaConsumo.add(new Option(`${p.nome} — ${conta ? conta.nome : ""}`, p.id));
+        const rotulo = `${p.nome} — ${conta ? conta.nome : ""}`;
+        selPessoaRapida.add(new Option(rotulo, p.id));
       });
-      if (valPessoaConsumo) selPessoaConsumo.value = valPessoaConsumo;
+      if (pessoaAtual && estado.pessoas.some(p => p.id === pessoaAtual)) {
+        selPessoaRapida.value = pessoaAtual;
+      }
 
-      selProdutoConsumo.innerHTML = "";
       const divProdutos = document.getElementById("listaProdutos");
       divProdutos.innerHTML = "";
       estado.produtos.forEach(pr => {
-        if (!pr.esgotado) {
-          selProdutoConsumo.add(new Option(`${pr.nome} (${moeda(pr.preco)})`, pr.id));
-        }
 
-        const tag = document.createElement("span");
-        tag.className = "tag-produto";
-        if (pr.esgotado) tag.style.opacity = "0.55";
-        tag.innerHTML = `
-          <span><strong${pr.esgotado ? ' style="text-decoration:line-through;"' : ""}>${pr.nome}</strong> — ${moeda(pr.preco)}${pr.esgotado ? ' <em style="color:#b91c1c;">(Esgotado)</em>' : ""}</span>
-          <button type="button" class="btn-mini" onclick="editarProduto('${pr.id}')">Editar</button>
-          <button type="button" class="btn-mini" onclick="alternarPausaProduto('${pr.id}')">${pr.esgotado ? "Reativar" : "Pausar"}</button>
-          <button type="button" class="btn-mini" onclick="removerProduto('${pr.id}')">×</button>
+        const s = obterSelecao(pr.id);
+        const item = document.createElement("div");
+        item.id = `card_prod_${pr.id}`;
+        item.className = "item-cardapio" + (s.checked ? " selecionado" : "");
+        item.innerHTML = `
+          <label class="item-check">
+            <input type="checkbox" id="chk_prod_${pr.id}" ${s.checked ? "checked" : ""} onchange="alternarItemCardapio('${pr.id}', this.checked)">
+            <span class="item-info">
+              <strong>${pr.nome}</strong>
+              <span class="pequeno">${moeda(pr.preco)}</span>
+            </span>
+          </label>
+          <div class="item-qtd">
+            <button type="button" class="btn-mini" title="Diminuir" onclick="alterarQtdCardapio('${pr.id}', -1)">-</button>
+            <input type="number" id="qtd_prod_${pr.id}" min="1" value="${s.qtd || 1}" onchange="alterarQtdCardapio('${pr.id}', this.value, true)">
+            <button type="button" class="btn-mini" title="Aumentar" onclick="alterarQtdCardapio('${pr.id}', 1)">+</button>
+            <button type="button" class="btn-mini" title="Editar preço" onclick="editarProduto('${pr.id}')">Editar</button>
+            <button type="button" class="btn-mini" title="Remover do cardápio" onclick="removerProduto('${pr.id}')">×</button>
+          </div>
         `;
-        divProdutos.appendChild(tag);
+        divProdutos.appendChild(item);
       });
-      if (valProdutoConsumo) selProdutoConsumo.value = valProdutoConsumo;
+      atualizarResumoSelecao();
 
       const divPessoas = document.getElementById("pessoas");
       divPessoas.innerHTML = "";
@@ -627,7 +852,8 @@ Após o pagamento, por favor envie o comprovante por aqui. Deus abençoe!`;
         const conta = estado.contas.find(c => c.id === p.contaId);
         const card = document.createElement("div");
         card.className = "cartao";
-        card.innerHTML = `<div><strong>${p.nome}</strong></div><div class="pequeno">${conta ? conta.nome : ""}</div><div id="qr_${p.id}" style="margin-top:6px;"></div>`;
+        const pTel = p.whatsapp ? `<div class="pequeno">${p.whatsapp}</div>` : "";
+        card.innerHTML = `<div><strong>${p.nome}</strong></div><div class="pequeno">${conta ? conta.nome : ""}</div>${pTel}<div id="qr_${p.id}" style="margin-top:6px;"></div>`;
         divPessoas.appendChild(card);
 
         if (typeof QRCode !== "undefined") {
@@ -646,29 +872,20 @@ Após o pagamento, por favor envie o comprovante por aqui. Deus abençoe!`;
       estado.contas.forEach(c => {
         const r = calcularConta(c.id);
         const tr = document.createElement("tr");
-        const deve = r.saldo < -0.004;
-        const classe = deve ? "negativo" : "positivo";
-        const textoSaldo = deve
-          ? `A pagar: ${moeda(Math.abs(r.saldo))}`
+        const classe = r.saldo < 0 ? "negativo" : "positivo";
+        const textoSaldo = r.saldo < 0
+          ? `A pagar: ${moeda(Math.abs(r.saldo))} <button type="button" class="btn-whats" onclick="cobrarWhatsApp('${c.id}')">Cobrar WhatsApp</button>`
           : `Crédito: ${moeda(r.saldo)}`;
+        const whatsEfetivo = c.whatsapp || (estado.pessoas.find(p => p.contaId === c.id && normalizarWhatsApp(p.whatsapp)) || {}).whatsapp || "";
+        const infoWhats = whatsEfetivo ? `<div class="pequeno">WhatsApp: ${whatsEfetivo}</div>` : "";
 
         tr.innerHTML = `
-          <td>${c.nome}</td>
+          <td>${c.nome}${infoWhats}</td>
           <td>${c.modo === "pre-pago" ? "Pré-pago" : "Pagar no encerramento"}</td>
           <td>${moeda(r.consumido)}</td>
           <td>${moeda(r.pago)}</td>
           <td class="${classe}">${textoSaldo}</td>
         `;
-
-        if (deve) {
-          const btnWpp = document.createElement("button");
-          btnWpp.type = "button";
-          btnWpp.className = "btn-mini btn-wpp-cobranca";
-          btnWpp.textContent = "Cobrar WhatsApp";
-          btnWpp.onclick = () => cobrarWhatsAppCantina(c.id);
-          tr.lastElementChild.appendChild(btnWpp);
-        }
-
         tbodyContas.appendChild(tr);
       });
 
@@ -676,112 +893,144 @@ Após o pagamento, por favor envie o comprovante por aqui. Deus abençoe!`;
       tbodyMov.innerHTML = "";
       [...estado.movimentos].reverse().slice(0, 50).forEach(m => {
         const tr = document.createElement("tr");
+        const opInfo = m.operador ? `<div class="pequeno">por ${m.operador}</div>` : "";
         tr.innerHTML = `
-          <td>${m.dataHora}</td>
+          <td>${m.dataHora}${opInfo}</td>
           <td>${m.tipo === "consumo" ? "Consumo" : "Pagamento"}</td>
           <td>${m.referencia}</td>
-          <td>${m.descricao}${m.operador ? ` <span class="pequeno">(${m.operador})</span>` : ""}</td>
+          <td>${m.descricao}</td>
           <td>${moeda(m.valor)}</td>
         `;
         tbodyMov.appendChild(tr);
       });
     }
 
-    // === FORMULÁRIOS E BOTÕES ===
+    document.getElementById("btnLimparSelecao").addEventListener("click", limparSelecaoCardapio);
+
+    document.getElementById("btnLancarSelecionados").addEventListener("click", () => {
+      const pessoaId = document.getElementById("pessoaComandaRapida").value;
+      const pessoa = estado.pessoas.find(p => p.id === pessoaId);
+      if (!pessoa) return alert("Selecione um participante na comanda antes de lançar.");
+
+      const escolhidos = estado.produtos
+        .map(pr => ({ pr, sel: selecaoCompra[pr.id] }))
+        .filter(x => x.sel && x.sel.checked && x.sel.qtd > 0);
+
+      if (escolhidos.length === 0) return alert("Marque pelo menos um item do cardápio.");
+
+      const conta = estado.contas.find(c => c.id === pessoa.contaId);
+      const totalGeral = escolhidos.reduce((acc, x) => acc + x.pr.preco * x.sel.qtd, 0);
+
+      if (conta && conta.modo === "pre-pago") {
+        const resumo = calcularConta(conta.id);
+        if (resumo.saldo < totalGeral) {
+          const continuar = confirm(`Saldo insuficiente (${moeda(resumo.saldo)}) para esta compra de ${moeda(totalGeral)}. Deseja lançar mesmo assim?`);
+          if (!continuar) return;
+        }
+      }
+
+      const agora = new Date().toLocaleString("pt-BR");
+      const tsNow = Date.now();
+      const resumoItens = [];
+      escolhidos.forEach(({ pr, sel }) => {
+        const sub = pr.preco * sel.qtd;
+        const mov = {
+          id: novoId("M"),
+          contaId: pessoa.contaId,
+          tipo: "consumo",
+          referencia: `${pessoa.nome} (${conta ? conta.nome : ""})`,
+          descricao: `${sel.qtd}x ${pr.nome}`,
+          valor: sub,
+          dataHora: agora,
+          operador: operadorAtual || "Equipe",
+          ts: tsNow
+        };
+        estado.movimentos.push(mov);
+        syncMovimento(mov);
+        resumoItens.push(`${sel.qtd}x ${pr.nome}`);
+      });
+
+      salvar();
+      limparSelecaoCardapio();
+      atualizarTela();
+      alert(`Lançado na comanda de ${pessoa.nome}:\n${resumoItens.join(", ")}\nTotal: ${moeda(totalGeral)}`);
+    });
+
+    document.getElementById("cargaInicial").addEventListener("change", e => {
+      const val = e.target.value;
+      const inpOutro = document.getElementById("cargaOutro");
+      if (val === "outro") {
+        inpOutro.hidden = false;
+        inpOutro.required = true;
+        inpOutro.focus();
+      } else {
+        inpOutro.hidden = true;
+        inpOutro.required = false;
+        inpOutro.value = "";
+      }
+      if (val !== "0") {
+        document.getElementById("modoConta").value = "pre-pago";
+      }
+    });
+
     document.getElementById("formConta").addEventListener("submit", e => {
       e.preventDefault();
       const nome = document.getElementById("nomeConta").value.trim();
+      const whatsapp = document.getElementById("whatsConta").value.trim();
       const modo = document.getElementById("modoConta").value;
-      const carga = parseFloat(document.getElementById("cargaInicial").value) || 0;
+      const selCarga = document.getElementById("cargaInicial").value;
+      const carga = selCarga === "outro"
+        ? (parseFloat(document.getElementById("cargaOutro").value) || 0)
+        : (parseFloat(selCarga) || 0);
 
-      const conta = { id: novoId("C"), nome, modo, telefone: "" };
+      const conta = { id: novoId("C"), nome, whatsapp, modo };
       estado.contas.push(conta);
+      syncConta(conta);
 
       if (carga > 0) {
-        estado.movimentos.push({
+        const mov = {
           id: novoId("M"),
           contaId: conta.id,
           tipo: "pagamento",
           referencia: nome,
-          descricao: "Valor Pré-Pago",
+          descricao: "Carga de Valor Pré-pago",
           valor: carga,
-          operador: operadorAtual,
-          dataHora: new Date().toLocaleString("pt-BR")
-        });
+          dataHora: new Date().toLocaleString("pt-BR"),
+          operador: operadorAtual || "Equipe",
+          ts: Date.now()
+        };
+        estado.movimentos.push(mov);
+        syncMovimento(mov);
       }
 
       salvar();
       atualizarTela();
       e.target.reset();
+      const inpOutro = document.getElementById("cargaOutro");
+      inpOutro.hidden = true;
+      inpOutro.required = false;
     });
 
     document.getElementById("formPessoa").addEventListener("submit", e => {
       e.preventDefault();
       const nome = document.getElementById("nomePessoa").value.trim();
+      const whatsapp = document.getElementById("whatsPessoa").value.trim();
       const contaId = document.getElementById("contaPessoa").value;
       if (!contaId) return alert("Crie uma conta primeiro.");
 
-      estado.pessoas.push({ id: novoId("P"), nome, contaId });
+      const novaP = { id: novoId("P"), nome, whatsapp, contaId };
+      estado.pessoas.push(novaP);
+      syncPessoa(novaP);
+      if (whatsapp) {
+        const c = estado.contas.find(x => x.id === contaId);
+        if (c && !normalizarWhatsApp(c.whatsapp)) {
+          c.whatsapp = whatsapp;
+          syncConta(c);
+        }
+      }
       salvar();
       atualizarTela();
       e.target.reset();
-    });
-
-    document.getElementById("btnImportarRetiro").addEventListener("click", async () => {
-      if (!window.cantinaSb) return alert("Conecte-se à internet para importar os inscritos do Retiro.");
-      try {
-        const { data, error } = await window.cantinaSb.from("familias").select("id, dados");
-        if (error) throw error;
-        if (!data || data.length === 0) return alert("Nenhuma inscrição encontrada na tabela do Retiro.");
-
-        const idsContas = new Set(estado.contas.map(c => c.id));
-        const idsPessoas = new Set(estado.pessoas.map(p => p.id));
-        let novasContas = 0;
-        let novasPessoas = 0;
-        let telsAtualizados = 0;
-
-        data.forEach(row => {
-          const f = row.dados || {};
-          const contaId = "FAM_" + row.id;
-          const nomeConta = (f.resp || f.nome || row.id || "").trim();
-          const telRetiro = (f.tel || f.telefone || "").trim();
-
-          if (!idsContas.has(contaId)) {
-            estado.contas.push({ id: contaId, nome: nomeConta, modo: "fiado", telefone: telRetiro });
-            idsContas.add(contaId);
-            novasContas++;
-          } else if (telRetiro) {
-            const contaExistente = estado.contas.find(c => c.id === contaId);
-            if (contaExistente && !contaExistente.telefone) {
-              contaExistente.telefone = telRetiro;
-              telsAtualizados++;
-            }
-          }
-
-          (f.membros || []).forEach((m, idx) => {
-            const nomeMembro = (m.nome || "").trim();
-            if (!nomeMembro) return;
-            const pessoaId = m.uid ? ("RT27-" + m.uid) : `P_${row.id}_${idx}`;
-            if (!idsPessoas.has(pessoaId)) {
-              estado.pessoas.push({
-                id: pessoaId,
-                nome: nomeMembro,
-                contaId,
-                uid: m.uid || ""
-              });
-              idsPessoas.add(pessoaId);
-              novasPessoas++;
-            }
-          });
-        });
-
-        await salvar();
-        atualizarTela();
-        alert(`Importação concluída!\n• Novas contas: ${novasContas}\n• Novos participantes: ${novasPessoas}\n• Telefones atualizados: ${telsAtualizados}`);
-      } catch (err) {
-        console.error(err);
-        alert("Erro ao importar inscritos do Retiro: " + (err.message || err));
-      }
     });
 
     document.getElementById("formProduto").addEventListener("submit", e => {
@@ -791,6 +1040,7 @@ Após o pagamento, por favor envie o comprovante por aqui. Deus abençoe!`;
 
       estado.produtos.push({ id: novoId("PR"), nome, preco });
       salvar();
+      syncProdutos();
       atualizarTela();
       e.target.reset();
     });
@@ -799,52 +1049,9 @@ Após o pagamento, por favor envie o comprovante por aqui. Deus abençoe!`;
       if (confirm("Restaurar os itens e preços do cardápio padrão? (Contas e lançamentos não serão apagados.)")) {
         estado.produtos = clonarCardapio();
         salvar();
+        syncProdutos();
         atualizarTela();
       }
-    });
-
-    document.getElementById("btnLimparCardapio").addEventListener("click", () => {
-      if (confirm("Apagar todos os itens do cardápio atual para montar do zero? (Contas e vendas não serão apagadas.)")) {
-        estado.produtos = [];
-        salvar();
-        atualizarTela();
-      }
-    });
-
-    document.getElementById("btnConsumo").addEventListener("click", () => {
-      const pessoaId = document.getElementById("pessoaConsumo").value;
-      const produtoId = document.getElementById("produtoConsumo").value;
-      const qtd = parseInt(document.getElementById("quantidade").value, 10) || 1;
-
-      const pessoa = estado.pessoas.find(p => p.id === pessoaId);
-      const produto = estado.produtos.find(pr => pr.id === produtoId);
-      if (!pessoa || !produto) return alert("Selecione um participante e um produto.");
-
-      const conta = estado.contas.find(c => c.id === pessoa.contaId);
-      const total = produto.preco * qtd;
-
-      if (conta && conta.modo === "pre-pago") {
-        const resumo = calcularConta(conta.id);
-        if (resumo.saldo < total) {
-          const continuar = confirm(`Saldo insuficiente (${moeda(resumo.saldo)}). Deseja lançar mesmo assim?`);
-          if (!continuar) return;
-        }
-      }
-
-      estado.movimentos.push({
-        id: novoId("M"),
-        contaId: pessoa.contaId,
-        tipo: "consumo",
-        referencia: `${pessoa.nome} (${conta ? conta.nome : ""})`,
-        descricao: `${qtd}x ${produto.nome}`,
-        valor: total,
-        operador: operadorAtual,
-        dataHora: new Date().toLocaleString("pt-BR")
-      });
-
-      salvar();
-      atualizarTela();
-      document.getElementById("quantidade").value = 1;
     });
 
     document.getElementById("btnLer").addEventListener("click", async () => {
@@ -866,13 +1073,10 @@ Após o pagamento, por favor envie o comprovante por aqui. Deus abençoe!`;
           { facingMode: "environment" },
           { fps: 10, qrbox: 220 },
           async (codigoLido) => {
-            const limpo = String(codigoLido || "").trim();
-            const semPrefixo = limpo.replace(/^RT27-/, "");
-            const pessoa = estado.pessoas.find(p =>
-              p.id === limpo || p.id === ("RT27-" + semPrefixo) || (p.uid && p.uid === semPrefixo)
-            );
+            const codigoLimpo = String(codigoLido || "").trim().replace(/^RT27[-:]/i, "");
+            const pessoa = estado.pessoas.find(p => p.id === codigoLido || p.id === codigoLimpo);
             if (pessoa) {
-              document.getElementById("pessoaConsumo").value = pessoa.id;
+              document.getElementById("pessoaComandaRapida").value = pessoa.id;
               await leitorQR.stop();
               divLeitor.hidden = true;
               alert(`Participante selecionado: ${pessoa.nome}`);
@@ -893,16 +1097,19 @@ Após o pagamento, por favor envie o comprovante por aqui. Deus abençoe!`;
       const conta = estado.contas.find(c => c.id === contaId);
       if (!conta) return alert("Selecione uma conta.");
 
-      estado.movimentos.push({
+      const mov = {
         id: novoId("M"),
         contaId: conta.id,
         tipo: "pagamento",
         referencia: conta.nome,
         descricao: `Pagamento / Recarga (${forma})`,
         valor,
-        operador: operadorAtual,
-        dataHora: new Date().toLocaleString("pt-BR")
-      });
+        dataHora: new Date().toLocaleString("pt-BR"),
+        operador: operadorAtual || "Equipe",
+        ts: Date.now()
+      };
+      estado.movimentos.push(mov);
+      syncMovimento(mov);
 
       salvar();
       atualizarTela();
@@ -910,9 +1117,9 @@ Após o pagamento, por favor envie o comprovante por aqui. Deus abençoe!`;
     });
 
     document.getElementById("btnExportar").addEventListener("click", () => {
-      const linhas = ["DataHora;Tipo;Conta_Participante;Descricao;Operador;Valor"];
+      const linhas = ["DataHora;Tipo;Conta_Participante;Descricao;Valor"];
       estado.movimentos.forEach(m => {
-        linhas.push(`${m.dataHora};${m.tipo};${m.referencia};${m.descricao};${m.operador || ""};${Number(m.valor).toFixed(2).replace(".", ",")}`);
+        linhas.push(`${m.dataHora};${m.tipo};${m.referencia};${m.descricao};${m.valor.toFixed(2).replace(".", ",")}`);
       });
       const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
@@ -921,31 +1128,209 @@ Após o pagamento, por favor envie o comprovante por aqui. Deus abençoe!`;
       a.click();
     });
 
-    document.getElementById("btnLimpar").addEventListener("click", async () => {
-      if (!confirm("Tem certeza que deseja apagar todas as contas, participantes e lançamentos? (O cardápio será mantido.)")) return;
-
-      const prodsAtuais = estado.produtos;
-      estado = { contas: [], pessoas: [], produtos: prodsAtuais, movimentos: [] };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
-      localStorage.removeItem(SYNC_PENDENTE_KEY);
-
-      if (navigator.onLine && window.cantinaSb) {
-        try {
-          await window.cantinaSb.from("config").delete().like("id", "cnt-acc-%");
-          await window.cantinaSb.from("config").delete().like("id", "cnt-per-%");
-          await window.cantinaSb.from("config").delete().like("id", "cnt-mov-%");
-        } catch (err) {
-          console.error("Erro ao limpar nuvem:", err);
-        }
+    document.getElementById("btnLimpar").addEventListener("click", () => {
+      if (confirm("ATENÇÃO: Em modo sincronizado, isso apaga todas as contas, participantes e lançamentos no Supabase para TODOS os aparelhos! Deseja continuar? (O cardápio será mantido.)")) {
+        estado = { contas: [], pessoas: [], produtos: estado.produtos.length ? estado.produtos : clonarCardapio(), movimentos: [] };
+        localStorage.setItem(SYNC_QUEUE_KEY, "[]");
+        salvar();
+        enfileirarSync({ tipo: "clear_all", id: "cnt-clear" });
+        limparSelecaoCardapio();
+        atualizarTela();
       }
-
-      atualizarTela();
     });
 
-    atualizarTela();
-    if (sessionStorage.getItem(SESSION_AUTH_KEY) === "1" && operadorAtual) {
-      iniciarConexaoCantina();
+
+    const RETIRO_SB_URL = "https://potijcpswtjttvwrlvto.supabase.co";
+    const RETIRO_SB_KEY = "sb_publishable_qGvw72g8ub1MuUdcrUldgg_jAXTNH0E";
+
+    function normNome(s) {
+      return String(s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     }
+
+    function importarRegistrosRetiro(registros) {
+      let novasContas = 0, novasPessoas = 0, telsAtualizados = 0;
+
+      registros.forEach(reg => {
+        const nomeConta = String(reg.nomeConta || "").trim();
+        if (!nomeConta) return;
+        const telPrincipal = String(reg.whatsapp || "").trim();
+        const membros = Array.isArray(reg.membros) && reg.membros.length
+          ? reg.membros
+          : [{ nome: nomeConta, whatsapp: telPrincipal }];
+
+        const primeiroTelMembro = (membros.find(m => normalizarWhatsApp(m.whatsapp)) || {}).whatsapp || "";
+        const whatsContaFinal = normalizarWhatsApp(telPrincipal) ? telPrincipal : primeiroTelMembro;
+
+        let conta = estado.contas.find(c =>
+          (reg.retiroId && c.retiroId === reg.retiroId) ||
+          normNome(c.nome) === normNome(nomeConta)
+        );
+
+        if (!conta) {
+          conta = {
+            id: novoId("C"),
+            retiroId: reg.retiroId || "",
+            nome: nomeConta,
+            whatsapp: whatsContaFinal,
+            modo: "fiado"
+          };
+          estado.contas.push(conta);
+          novasContas++;
+        } else {
+          if (reg.retiroId && !conta.retiroId) conta.retiroId = reg.retiroId;
+          if (!normalizarWhatsApp(conta.whatsapp) && normalizarWhatsApp(whatsContaFinal)) {
+            conta.whatsapp = whatsContaFinal;
+            telsAtualizados++;
+          }
+        }
+
+        membros.forEach(m => {
+          const nomeP = String(m.nome || "").trim();
+          if (!nomeP) return;
+          const whatsP = normalizarWhatsApp(m.whatsapp) ? String(m.whatsapp).trim() : whatsContaFinal;
+
+          let pessoa = estado.pessoas.find(p =>
+            p.contaId === conta.id && normNome(p.nome) === normNome(nomeP)
+          );
+          if (!pessoa) {
+            estado.pessoas.push({
+              id: m.uid ? String(m.uid) : novoId("P"),
+              nome: nomeP,
+              whatsapp: whatsP,
+              contaId: conta.id
+            });
+            novasPessoas++;
+          } else if (!normalizarWhatsApp(pessoa.whatsapp) && normalizarWhatsApp(whatsP)) {
+            pessoa.whatsapp = whatsP;
+            telsAtualizados++;
+          }
+        });
+      });
+
+      estado.contas.forEach(c => syncConta(c));
+      estado.pessoas.forEach(p => syncPessoa(p));
+      salvar();
+      atualizarTela();
+      alert(
+        `Importação concluída!\n` +
+        `• Contas novas: ${novasContas}\n` +
+        `• Participantes novos: ${novasPessoas}\n` +
+        `• Telefones WhatsApp atualizados: ${telsAtualizados}`
+      );
+    }
+
+    document.getElementById("btnImportarSupabase").addEventListener("click", async () => {
+      const btn = document.getElementById("btnImportarSupabase");
+      const txtOrig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Importando...";
+      try {
+        const resp = await fetch(`${RETIRO_SB_URL}/rest/v1/familias?select=id,dados`, {
+          headers: {
+            "apikey": RETIRO_SB_KEY,
+            "Authorization": `Bearer ${RETIRO_SB_KEY}`
+          }
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const rows = await resp.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+          return alert("Nenhuma inscrição encontrada no banco do Retiro.");
+        }
+        const registros = rows.map(row => {
+          const d = row.dados || {};
+          const nomeConta = String(d.resp || d.nome || row.id || "").trim();
+          const telFam = String(d.tel || d.telefone || d.whatsapp || "").trim();
+          const rawMembros = Array.isArray(d.membros) ? d.membros : [];
+          const membrosAtivos = rawMembros
+            .filter(m => m && m.nome && !m.excluido && !m.naoParticipa)
+            .map(m => ({
+              uid: m.uid || "",
+              nome: String(m.nome).trim(),
+              whatsapp: String(m.tel || m.telefone || m.whatsapp || telFam || "").trim()
+            }));
+          return {
+            retiroId: row.id,
+            nomeConta,
+            whatsapp: telFam,
+            membros: membrosAtivos.length ? membrosAtivos : [{ nome: nomeConta, whatsapp: telFam }]
+          };
+        });
+        importarRegistrosRetiro(registros);
+      } catch (err) {
+        alert("Não foi possível conectar ao Supabase do Retiro agora. Você pode usar 'Importar CSV do Retiro'. (" + (err.message || err) + ")");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = txtOrig;
+      }
+    });
+
+    function parseCsvLinha(linha, sep) {
+      const cols = [];
+      let cur = "", inQ = false;
+      for (let i = 0; i < linha.length; i++) {
+        const ch = linha[i];
+        if (ch === '"') {
+          if (inQ && linha[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === sep && !inQ) {
+          cols.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      cols.push(cur.trim());
+      return cols;
+    }
+
+    document.getElementById("btnImportarCsv").addEventListener("click", () => {
+      document.getElementById("inputCsvRetiro").click();
+    });
+
+    document.getElementById("inputCsvRetiro").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const txt = await file.text();
+        const linhas = txt.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim());
+        if (linhas.length < 2) return alert("Arquivo CSV vazio ou sem registros.");
+        const sep = linhas[0].includes(";") ? ";" : ",";
+        const cab = parseCsvLinha(linhas[0], sep).map(normNome);
+        const idxId = cab.findIndex(h => h === "id" || h === "codigo");
+        const idxNome = cab.findIndex(h => h.includes("responsavel") || h === "nome");
+        const idxTel = cab.findIndex(h => h.includes("telefone") || h.includes("whatsapp") || h === "tel" || h === "celular");
+        if (idxNome === -1) return alert("Coluna de Nome/Responsável não encontrada no CSV.");
+
+        const registros = [];
+        for (let i = 1; i < linhas.length; i++) {
+          const cols = parseCsvLinha(linhas[i], sep);
+          const nome = cols[idxNome] || "";
+          if (!nome) continue;
+          registros.push({
+            retiroId: idxId >= 0 ? (cols[idxId] || "") : "",
+            nomeConta: nome,
+            whatsapp: idxTel >= 0 ? (cols[idxTel] || "") : "",
+            membros: [{ nome, whatsapp: idxTel >= 0 ? (cols[idxTel] || "") : "" }]
+          });
+        }
+        importarRegistrosRetiro(registros);
+      } catch (err) {
+        alert("Erro ao ler CSV: " + (err.message || err));
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("btnSyncAgora").addEventListener("click", () => carregarDoSupabase());
+    document.getElementById("btnTrocarOp").addEventListener("click", () => solicitarAutenticacao(true));
+    window.addEventListener("online", () => {
+      atualizarStatusSync();
+      carregarDoSupabase();
+    });
+    window.addEventListener("offline", () => atualizarStatusSync());
+
+    atualizarTela();
+    solicitarAutenticacao(false);
   </script>
 </body>
 </html>

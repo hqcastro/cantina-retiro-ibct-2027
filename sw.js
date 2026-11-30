@@ -1,4 +1,4 @@
-const CACHE_NAME = "cantina-retiro-v8";
+const CACHE_NAME = "cantina-retiro-v9-sync";
 const ARQUIVOS_LOCAIS = [
   "./",
   "./index.html",
@@ -39,7 +39,6 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   if (event.request.url.includes("supabase.co")) return;
-
   event.respondWith(
     caches.match(event.request).then((emCache) => {
       if (emCache) return emCache;
