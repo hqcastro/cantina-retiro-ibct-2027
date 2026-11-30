@@ -1,9 +1,10 @@
-const CACHE_NAME = "cantina-retiro-v9-sync";
+const CACHE_NAME = "cantina-retiro-v10-sync";
 const ARQUIVOS_LOCAIS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon.svg"
+  "./icon.svg",
+  "./guia_treinamento_cantina_retiro_2027.pdf"
 ];
 const BIBLIOTECAS_EXTERNAS = [
   "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js",
