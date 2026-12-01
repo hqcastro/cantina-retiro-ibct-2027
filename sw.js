@@ -1,4 +1,4 @@
-const CACHE_NAME = "cantina-retiro-v10-sync";
+const CACHE_NAME = "cantina-retiro-v11-sync";
 const ARQUIVOS_LOCAIS = [
   "./",
   "./index.html",
