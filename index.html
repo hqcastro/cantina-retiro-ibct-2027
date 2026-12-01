@@ -260,6 +260,7 @@
     }
     .modal-guia-hdr strong { color: var(--ac); font-size: 15px; }
     .modal-guia-frame { flex: 1; width: 100%; border: none; background: #fff; }
+    .app-footer{margin:16px auto 18px;max-width:1000px;padding:10px 14px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;font-size:12px;line-height:1.5;color:var(--mu);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px}.app-footer b{color:var(--tx)}.app-footer code{background:var(--bg);border:1px solid var(--bd);border-radius:5px;padding:1px 6px;font-size:11.5px;color:var(--tx);word-break:break-all}@media print{.app-footer{display:none}}
   </style>
 </head>
 <body>
@@ -444,6 +445,10 @@
   </section>
 
   </main>
+  <footer class="app-footer">
+    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v14</b> (30/11/2026 · <code>cantina-retiro-pwa-v14-2026-11-30</code>)</div>
+    <div><b>URL:</b> <code>https://cantina-retiro-ibct-2027.vercel.app/</code></div>
+  </footer>
 
   <div id="modalGuiaPdf" class="modal-guia" hidden>
     <div class="modal-guia-box">
@@ -1595,7 +1600,6 @@
     document.getElementById("modalGuiaPdf").addEventListener("click", (e) => {
       if (e.target.id === "modalGuiaPdf") e.target.hidden = true;
     });
-
   </script>
 </body>
 </html>
