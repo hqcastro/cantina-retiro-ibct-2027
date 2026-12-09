@@ -237,35 +237,72 @@
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-primario, button[type="submit"] {
-      background: var(--ac);
+      background: linear-gradient(180deg, #27467d, var(--ac));
       color: #fff;
       border: 1px solid var(--ac);
-      padding: 9px 15px;
+      padding: 9px 16px;
       font-weight: 700;
+      border-radius: 9px;
+      box-shadow: 0 2px 6px rgba(31, 56, 100, 0.18);
+    }
+    .btn-primario:hover, button[type="submit"]:hover {
+      filter: brightness(1.07);
+      box-shadow: 0 4px 10px rgba(31, 56, 100, 0.24);
     }
     :root[data-theme="dark"] .btn-primario, :root[data-theme="dark"] button[type="submit"] {
+      background: var(--ac);
       color: #0e1320;
+    }
+    .btn-sucesso {
+      background: linear-gradient(180deg, #229152, var(--ok)) !important;
+      color: #fff !important;
+      border: 1px solid var(--ok) !important;
+      padding: 10px 20px !important;
+      font-weight: 700 !important;
+      font-size: 14.5px !important;
+      border-radius: 10px !important;
+      box-shadow: 0 3px 8px rgba(29, 122, 70, 0.22);
+    }
+    .btn-sucesso:hover {
+      filter: brightness(1.07);
+      box-shadow: 0 5px 12px rgba(29, 122, 70, 0.28);
+    }
+    :root[data-theme="dark"] .btn-sucesso {
+      color: #0e1320 !important;
     }
     .btn-guia {
       background: var(--ok);
       color: #fff;
       border: 1px solid var(--ok);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-weight: 600;
-      font-size: 12.5px;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: 0 2px 5px rgba(29, 122, 70, 0.18);
     }
     .btn-sec, button.secundario {
-      background: var(--sf2);
+      background: var(--sf);
       color: var(--tx);
       border: 1px solid var(--bd);
-      padding: 8px 13px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .btn-sec:hover, button.secundario:hover {
+      background: var(--sf2);
+      border-color: var(--ac);
     }
     .btn-dng {
       background: rgba(180, 35, 24, 0.08);
       color: var(--er);
-      border: 1px solid rgba(180, 35, 24, 0.3);
-      padding: 8px 13px;
+      border: 1px solid rgba(180, 35, 24, 0.35);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+    }
+    .btn-dng:hover {
+      background: rgba(180, 35, 24, 0.15);
     }
     .btn-whats {
       background: #16a34a;
@@ -307,7 +344,25 @@
       color: var(--mu);
     }
     .field input, .field select { width: 100%; min-width: 0; }
+    .field-nome { min-width: 0; }
+    @media (min-width: 640px) {
+      .field-nome { grid-column: span 2; }
+    }
+    .req { color: var(--er); font-weight: 800; margin-left: 2px; }
     .form-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .form-footer-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--bd);
+      margin-top: 2px;
+    }
+    @media (max-width: 600px) {
+      .form-footer-actions button { width: 100%; min-height: 44px; }
+    }
 
     .pequeno { color: var(--mu); font-size: 12.5px; }
     .negativo { color: var(--er); font-weight: 700; }
@@ -592,9 +647,9 @@
   <section class="tab-sec" data-csec="contas" hidden>
     <h2>1. Criar conta</h2>
     <form id="formConta" class="form-grid">
-      <div class="field">
-        <span class="lbl">Nome da família ou pessoa</span>
-        <input id="nomeConta" placeholder="Ex.: Família Silva ou João" required>
+      <div class="field field-nome">
+        <span class="lbl">Nome da família ou pessoa<span class="req">*</span></span>
+        <input id="nomeConta" placeholder="Ex.: Família Silva ou João da Silva" required>
       </div>
       <div class="field">
         <span class="lbl">WhatsApp (opcional, com DDD)</span>
@@ -607,7 +662,7 @@
           <option value="pre-pago">Pré-pago</option>
         </select>
       </div>
-      <div class="field">
+      <div class="field" id="wrapCargaInicial" hidden>
         <label for="cargaInicial" class="lbl">Carga de Valor Pré-pago</label>
         <select id="cargaInicial">
         <option value="0">Sem carga inicial (R$ 0,00)</option>
@@ -638,8 +693,8 @@
         <span class="lbl">Outro valor (R$)</span>
         <input id="cargaOutro" type="number" min="0.01" step="0.01" placeholder="0,00" hidden>
       </div>
-      <div class="form-actions">
-        <button type="submit" class="btn-primario">➕ Criar conta</button>
+      <div class="form-footer-actions">
+        <button type="submit" id="btnCriarConta" class="btn-sucesso">➕ Criar conta</button>
       </div>
     </form>
     <div class="form-actions" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--bd);">
@@ -653,19 +708,19 @@
   <section class="tab-sec" data-csec="contas" hidden>
     <h2>2. Cadastrar participante &amp; Cartões QR</h2>
     <form id="formPessoa" class="form-grid">
-      <div class="field">
-        <span class="lbl">Nome do participante</span>
-        <input id="nomePessoa" placeholder="Nome completo" required>
+      <div class="field field-nome">
+        <span class="lbl">Nome do participante<span class="req">*</span></span>
+        <input id="nomePessoa" placeholder="Nome completo do participante" required>
       </div>
       <div class="field">
-        <span class="lbl">WhatsApp (opcional, com DDD)</span>
-        <input id="whatsPessoa" type="tel" inputmode="numeric" placeholder="(61) 99999-9999">
+        <span class="lbl">WhatsApp (DDD + número)<span class="req">*</span></span>
+        <input id="whatsPessoa" type="tel" inputmode="numeric" placeholder="(61) 99999-9999" required>
       </div>
       <div class="field">
-        <span class="lbl">Vincular à conta</span>
+        <span class="lbl">Vincular à conta<span class="req">*</span></span>
         <select id="contaPessoa" required></select>
       </div>
-      <div class="form-actions">
+      <div class="form-footer-actions">
         <button type="submit" class="btn-primario">👤 Cadastrar participante</button>
       </div>
     </form>
@@ -737,9 +792,9 @@
       <div class="pequeno" style="margin:4px 0;">Chave celular: <strong>(61) 99286-9501</strong> · Inclui <strong>+R$ 0,98</strong> de identificação da Cantina</div>
       <div id="pixCantinaValor" style="font-size:20px;font-weight:700;color:#15803d;margin:6px 0;"></div>
       <div id="pixCantinaQr" style="display:inline-block;padding:8px;background:#fff;border-radius:8px;border:1px solid #e5e7eb;"></div>
-      <div style="margin-top:8px;">
-        <button type="button" id="btnCopiarPixCantina">Copiar PIX Copia e Cola</button>
-        <button type="button" id="btnFecharPixCantina" class="secundario">Fechar QR</button>
+      <div class="form-actions" style="justify-content:center;margin-top:10px;">
+        <button type="button" id="btnCopiarPixCantina" class="btn-sucesso">📋 Copiar PIX Copia e Cola</button>
+        <button type="button" id="btnFecharPixCantina" class="btn-sec">✕ Fechar QR</button>
       </div>
     </div>
   </section>
@@ -789,7 +844,7 @@
 
   </main>
   <footer class="app-footer">
-    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v24</b> (08/12/2026 · <code>cantina-retiro-pwa-v24-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
+    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v25</b> (08/12/2026 · <code>cantina-retiro-pwa-v25-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <code>https://cantina-retiro.ibct.org.br/</code></div>
   </footer>
 
@@ -1744,20 +1799,48 @@
       alert(`Lançado na comanda de ${pessoa.nome}:\n${resumoItens.join(", ")}\nTotal: ${moeda(totalGeral)}`);
     });
 
+    function atualizarVisibilidadeCarga() {
+      const modo = document.getElementById("modoConta").value;
+      const wrapCarga = document.getElementById("wrapCargaInicial");
+      const selCarga = document.getElementById("cargaInicial");
+      const wrapOutro = document.getElementById("wrapCargaOutro");
+      const inpOutro = document.getElementById("cargaOutro");
+      if (modo === "pre-pago") {
+        wrapCarga.hidden = false;
+        const ehOutro = selCarga.value === "outro";
+        wrapOutro.hidden = !ehOutro;
+        inpOutro.hidden = !ehOutro;
+        inpOutro.required = ehOutro;
+      } else {
+        wrapCarga.hidden = true;
+        selCarga.value = "0";
+        wrapOutro.hidden = true;
+        inpOutro.hidden = true;
+        inpOutro.required = false;
+        inpOutro.value = "";
+      }
+    }
+
+    document.getElementById("modoConta").addEventListener("change", atualizarVisibilidadeCarga);
+
     document.getElementById("cargaInicial").addEventListener("change", e => {
       const val = e.target.value;
+      const wrapOutro = document.getElementById("wrapCargaOutro");
       const inpOutro = document.getElementById("cargaOutro");
       if (val === "outro") {
+        wrapOutro.hidden = false;
         inpOutro.hidden = false;
         inpOutro.required = true;
         inpOutro.focus();
       } else {
+        wrapOutro.hidden = true;
         inpOutro.hidden = true;
         inpOutro.required = false;
         inpOutro.value = "";
       }
       if (val !== "0") {
         document.getElementById("modoConta").value = "pre-pago";
+        document.getElementById("wrapCargaInicial").hidden = false;
       }
     });
 
@@ -1767,9 +1850,11 @@
       const whatsapp = document.getElementById("whatsConta").value.trim();
       const modo = document.getElementById("modoConta").value;
       const selCarga = document.getElementById("cargaInicial").value;
-      const carga = selCarga === "outro"
-        ? (parseFloat(document.getElementById("cargaOutro").value) || 0)
-        : (parseFloat(selCarga) || 0);
+      const carga = modo === "pre-pago"
+        ? (selCarga === "outro"
+            ? (parseFloat(document.getElementById("cargaOutro").value) || 0)
+            : (parseFloat(selCarga) || 0))
+        : 0;
 
       const conta = { id: novoId("C"), nome, whatsapp, modo };
       estado.contas.push(conta);
@@ -1794,15 +1879,19 @@
       salvar();
       atualizarTela();
       e.target.reset();
-      const inpOutro = document.getElementById("cargaOutro");
-      inpOutro.hidden = true;
-      inpOutro.required = false;
+      atualizarVisibilidadeCarga();
     });
 
     document.getElementById("formPessoa").addEventListener("submit", e => {
       e.preventDefault();
       const nome = document.getElementById("nomePessoa").value.trim();
       const whatsapp = document.getElementById("whatsPessoa").value.trim();
+      const digitosWa = whatsapp.replace(/\D/g, "");
+      if (digitosWa.length < 10) {
+        alert("Informe o WhatsApp completo com DDD (ex.: 61999999999), pois ele é obrigatório para envio das mensagens.");
+        document.getElementById("whatsPessoa").focus();
+        return;
+      }
       const contaId = document.getElementById("contaPessoa").value;
       if (!contaId) return alert("Crie uma conta primeiro.");
 
@@ -2209,11 +2298,11 @@
       } catch (_) {}
     }
 
-    // === Navegação por Abas & Tema Claro/Escuro (v24) ===
-    let cantinaAbaAtiva = sessionStorage.getItem("cantina_aba_v24") || "comanda";
+    // === Navegação por Abas & Tema Claro/Escuro (v25) ===
+    let cantinaAbaAtiva = sessionStorage.getItem("cantina_aba_v25") || "comanda";
     window.mudarAbaCantina = function(aba) {
       cantinaAbaAtiva = aba || "comanda";
-      sessionStorage.setItem("cantina_aba_v24", cantinaAbaAtiva);
+      sessionStorage.setItem("cantina_aba_v25", cantinaAbaAtiva);
       document.querySelectorAll("#cantinaNav button[data-ctab]").forEach(btn => {
         btn.classList.toggle("on", btn.dataset.ctab === cantinaAbaAtiva);
       });
