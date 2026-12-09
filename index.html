@@ -371,19 +371,20 @@
     /* Cardapio Grid */
     .grade-cardapio {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
       gap: 10px;
       margin-top: 12px;
     }
     .item-cardapio {
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      align-items: stretch;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       border: 1px solid var(--bd);
       background: var(--sf2);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       font-size: 13.5px;
       transition: border-color .15s, background .15s, box-shadow .15s;
     }
@@ -395,17 +396,58 @@
     :root[data-theme="dark"] .item-cardapio.selecionado {
       background: rgba(122, 162, 247, 0.14);
     }
-    .item-check { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; min-width: 0; }
-    .item-check input[type="checkbox"] {
-      width: 20px; height: 20px; margin: 0; cursor: pointer; accent-color: var(--ac); flex-shrink: 0;
+    .item-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      width: 100%;
+      min-width: 0;
     }
-    .item-info { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
-    .item-info strong { overflow: hidden; text-overflow: ellipsis; }
+    .item-check input[type="checkbox"] {
+      width: 20px; height: 20px; margin: 2px 0 0; cursor: pointer; accent-color: var(--ac); flex-shrink: 0;
+    }
+    .item-info {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+      line-height: 1.35;
+    }
+    .item-info strong {
+      font-size: 14px;
+      color: var(--tx);
+      word-break: break-word;
+    }
+    .item-preco {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ac);
+      background: rgba(31, 56, 100, 0.08);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    :root[data-theme="dark"] .item-preco {
+      background: rgba(122, 162, 247, 0.16);
+    }
+    .item-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--bd);
+    }
     .item-qtd { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .item-qtd input {
-      width: 44px; text-align: center; padding: 4px; font-size: 13.5px; font-weight: 700;
+      width: 46px; text-align: center; padding: 4px; font-size: 13.5px; font-weight: 700;
       border: 1px solid var(--bd); border-radius: 6px;
     }
+    .item-acoes { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
     /* Comanda Bar */
     .barra-comanda {
@@ -614,8 +656,8 @@
       </div>
       <nav class="cantina-nav" id="cantinaNav" aria-label="Navegação da Cantina">
         <button type="button" data-ctab="comanda" class="on" onclick="mudarAbaCantina('comanda')">🛒 Comanda</button>
-        <button type="button" data-ctab="pagar" onclick="mudarAbaCantina('pagar')">💰 Pagamento / PIX</button>
         <button type="button" data-ctab="contas" onclick="mudarAbaCantina('contas')">👥 Contas &amp; QR</button>
+        <button type="button" data-ctab="pagar" onclick="mudarAbaCantina('pagar')">💰 Pagamento / PIX</button>
         <button type="button" data-ctab="caixa" onclick="mudarAbaCantina('caixa')">📊 Caixa &amp; Resumo</button>
       </nav>
     </div>
@@ -643,89 +685,6 @@
         <button type="button" id="btnTrocarOp" class="btn-mini">Trocar operador</button>
       </div>
     </div>
-
-  <section class="tab-sec" data-csec="contas" hidden>
-    <h2>1. Criar conta</h2>
-    <form id="formConta" class="form-grid">
-      <div class="field field-nome">
-        <span class="lbl">Nome da família ou pessoa<span class="req">*</span></span>
-        <input id="nomeConta" placeholder="Ex.: Família Silva ou João da Silva" required>
-      </div>
-      <div class="field">
-        <span class="lbl">WhatsApp (opcional, com DDD)</span>
-        <input id="whatsConta" type="tel" inputmode="numeric" placeholder="(61) 99999-9999">
-      </div>
-      <div class="field">
-        <span class="lbl">Modalidade</span>
-        <select id="modoConta">
-          <option value="fiado">Pagar no encerramento</option>
-          <option value="pre-pago">Pré-pago</option>
-        </select>
-      </div>
-      <div class="field" id="wrapCargaInicial" hidden>
-        <label for="cargaInicial" class="lbl">Carga de Valor Pré-pago</label>
-        <select id="cargaInicial">
-        <option value="0">Sem carga inicial (R$ 0,00)</option>
-        <option value="5">R$ 5,00</option>
-        <option value="10">R$ 10,00</option>
-        <option value="15">R$ 15,00</option>
-        <option value="20">R$ 20,00</option>
-        <option value="25">R$ 25,00</option>
-        <option value="30">R$ 30,00</option>
-        <option value="35">R$ 35,00</option>
-        <option value="40">R$ 40,00</option>
-        <option value="45">R$ 45,00</option>
-        <option value="50">R$ 50,00</option>
-        <option value="55">R$ 55,00</option>
-        <option value="60">R$ 60,00</option>
-        <option value="65">R$ 65,00</option>
-        <option value="70">R$ 70,00</option>
-        <option value="75">R$ 75,00</option>
-        <option value="80">R$ 80,00</option>
-        <option value="85">R$ 85,00</option>
-        <option value="90">R$ 90,00</option>
-        <option value="95">R$ 95,00</option>
-        <option value="100">R$ 100,00</option>
-        <option value="outro">Outro valor...</option>
-        </select>
-      </div>
-      <div class="field" id="wrapCargaOutro" hidden>
-        <span class="lbl">Outro valor (R$)</span>
-        <input id="cargaOutro" type="number" min="0.01" step="0.01" placeholder="0,00" hidden>
-      </div>
-      <div class="form-footer-actions">
-        <button type="submit" id="btnCriarConta" class="btn-sucesso">➕ Criar conta</button>
-      </div>
-    </form>
-    <div class="form-actions" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--bd);">
-      <span class="pequeno"><strong>Importar do Retiro (com WhatsApp):</strong></span>
-      <button type="button" id="btnImportarSupabase" class="btn-primario">☁️ Importar inscritos (Supabase)</button>
-      <button type="button" id="btnImportarCsv" class="btn-sec">📄 Importar CSV do Retiro</button>
-      <input type="file" id="inputCsvRetiro" accept=".csv,text/csv" hidden>
-    </div>
-  </section>
-
-  <section class="tab-sec" data-csec="contas" hidden>
-    <h2>2. Cadastrar participante &amp; Cartões QR</h2>
-    <form id="formPessoa" class="form-grid">
-      <div class="field field-nome">
-        <span class="lbl">Nome do participante<span class="req">*</span></span>
-        <input id="nomePessoa" placeholder="Nome completo do participante" required>
-      </div>
-      <div class="field">
-        <span class="lbl">WhatsApp (DDD + número)<span class="req">*</span></span>
-        <input id="whatsPessoa" type="tel" inputmode="numeric" placeholder="(61) 99999-9999" required>
-      </div>
-      <div class="field">
-        <span class="lbl">Vincular à conta<span class="req">*</span></span>
-        <select id="contaPessoa" required></select>
-      </div>
-      <div class="form-footer-actions">
-        <button type="submit" class="btn-primario">👤 Cadastrar participante</button>
-      </div>
-    </form>
-    <div id="pessoas"></div>
-  </section>
 
   <section class="tab-sec" data-csec="comanda">
     <h2>🛒 Cardápio e seleção rápida para comanda</h2>
@@ -761,6 +720,90 @@
       </div>
     </div>
     <div id="leitor" hidden></div>
+  </section>
+
+  <section class="tab-sec" data-csec="contas" hidden>
+    <h2>1. Criar conta</h2>
+    <form id="formConta" class="form-grid">
+      <div class="field field-nome">
+        <span class="lbl">Nome da família ou pessoa<span class="req">*</span></span>
+        <input id="nomeConta" placeholder="Ex.: Família Silva ou João da Silva" required>
+      </div>
+      <div class="field">
+        <span class="lbl">WhatsApp (DDD + número)<span class="req">*</span></span>
+        <input id="whatsConta" type="tel" inputmode="numeric" placeholder="(61) 99999-9999" required>
+      </div>
+      <div class="field">
+        <span class="lbl">Modalidade<span class="req">*</span></span>
+        <select id="modoConta" required>
+          <option value="">— Selecione —</option>
+          <option value="fiado">Pagar no encerramento</option>
+          <option value="pre-pago">Pré-pago</option>
+        </select>
+      </div>
+      <div class="field" id="wrapCargaInicial" hidden>
+        <label for="cargaInicial" class="lbl">Carga de Valor Pré-pago</label>
+        <select id="cargaInicial">
+        <option value="0">Sem carga inicial (R$ 0,00)</option>
+        <option value="5">R$ 5,00</option>
+        <option value="10">R$ 10,00</option>
+        <option value="15">R$ 15,00</option>
+        <option value="20">R$ 20,00</option>
+        <option value="25">R$ 25,00</option>
+        <option value="30">R$ 30,00</option>
+        <option value="35">R$ 35,00</option>
+        <option value="40">R$ 40,00</option>
+        <option value="45">R$ 45,00</option>
+        <option value="50">R$ 50,00</option>
+        <option value="55">R$ 55,00</option>
+        <option value="60">R$ 60,00</option>
+        <option value="65">R$ 65,00</option>
+        <option value="70">R$ 70,00</option>
+        <option value="75">R$ 75,00</option>
+        <option value="80">R$ 80,00</option>
+        <option value="85">R$ 85,00</option>
+        <option value="90">R$ 90,00</option>
+        <option value="95">R$ 95,00</option>
+        <option value="100">R$ 100,00</option>
+        <option value="outro">Outro valor...</option>
+        </select>
+      </div>
+      <div class="field" id="wrapCargaOutro" hidden>
+        <span class="lbl">Outro valor (R$)</span>
+        <input id="cargaOutro" type="number" min="0.01" step="0.01" placeholder="0,00" hidden>
+      </div>
+      <div class="form-actions" style="grid-column: 1 / -1; justify-content: flex-start; margin-top: 2px;">
+        <button type="submit" id="btnCriarConta" class="btn-primario">➕ Criar conta</button>
+      </div>
+    </form>
+    <div class="form-actions" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--bd);">
+      <span class="pequeno"><strong>Importar do Retiro (com WhatsApp):</strong></span>
+      <button type="button" id="btnImportarSupabase" class="btn-primario">☁️ Importar inscritos (Supabase)</button>
+      <button type="button" id="btnImportarCsv" class="btn-sec">📄 Importar CSV do Retiro</button>
+      <input type="file" id="inputCsvRetiro" accept=".csv,text/csv" hidden>
+    </div>
+  </section>
+
+  <section class="tab-sec" data-csec="contas" hidden>
+    <h2>2. Cadastrar participante &amp; Cartões QR</h2>
+    <form id="formPessoa" class="form-grid">
+      <div class="field field-nome">
+        <span class="lbl">Nome do participante<span class="req">*</span></span>
+        <input id="nomePessoa" placeholder="Nome completo do participante" required>
+      </div>
+      <div class="field">
+        <span class="lbl">WhatsApp (DDD + número)<span class="req">*</span></span>
+        <input id="whatsPessoa" type="tel" inputmode="numeric" placeholder="(61) 99999-9999" required>
+      </div>
+      <div class="field">
+        <span class="lbl">Vincular à conta<span class="req">*</span></span>
+        <select id="contaPessoa" required></select>
+      </div>
+      <div class="form-footer-actions">
+        <button type="submit" class="btn-primario">👤 Cadastrar participante</button>
+      </div>
+    </form>
+    <div id="pessoas"></div>
   </section>
 
   <section class="tab-sec" data-csec="pagar" hidden>
@@ -844,7 +887,7 @@
 
   </main>
   <footer class="app-footer">
-    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v25</b> (08/12/2026 · <code>cantina-retiro-pwa-v25-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
+    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v26</b> (08/12/2026 · <code>cantina-retiro-pwa-v26-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <code>https://cantina-retiro.ibct.org.br/</code></div>
   </footer>
 
@@ -1615,18 +1658,27 @@
       const selPessoaRapida = document.getElementById("pessoaComandaRapida");
       const selContaPagamento = document.getElementById("contaPagamento");
 
+      const contaPessoaAtual = selContaPessoa.value;
+      const contaPagAtual = selContaPagamento.value;
       const pessoaAtual = selPessoaRapida.value;
 
       selContaPessoa.innerHTML = "";
       selContaPagamento.innerHTML = "";
+      selContaPessoa.add(new Option(estado.contas.length ? "— Selecione a conta —" : "Crie uma conta primeiro", ""));
+      selContaPagamento.add(new Option(estado.contas.length ? "— Selecione a conta —" : "Crie uma conta primeiro", ""));
       estado.contas.forEach(c => {
-        selContaPessoa.add(new Option(`${c.nome} (${c.modo})`, c.id));
-        selContaPagamento.add(new Option(`${c.nome} (${c.modo})`, c.id));
+        const modoLbl = c.modo === "pre-pago" ? "Pré-pago" : "Encerramento";
+        selContaPessoa.add(new Option(`${c.nome} (${modoLbl})`, c.id));
+        selContaPagamento.add(new Option(`${c.nome} (${modoLbl})`, c.id));
       });
+      if (contaPessoaAtual && estado.contas.some(c => c.id === contaPessoaAtual)) selContaPessoa.value = contaPessoaAtual;
+      if (contaPagAtual && estado.contas.some(c => c.id === contaPagAtual)) selContaPagamento.value = contaPagAtual;
 
       selPessoaRapida.innerHTML = "";
       if (estado.pessoas.length === 0) {
-        selPessoaRapida.add(new Option("Cadastre um participante na seção 2", ""));
+        selPessoaRapida.add(new Option("— Cadastre um participante na seção 2 —", ""));
+      } else {
+        selPessoaRapida.add(new Option("— Selecione o participante —", ""));
       }
       estado.pessoas.forEach(p => {
         const conta = estado.contas.find(c => c.id === p.contaId);
@@ -1650,15 +1702,19 @@
             <input type="checkbox" id="chk_prod_${pr.id}" ${s.checked ? "checked" : ""} onchange="alternarItemCardapio('${pr.id}', this.checked)">
             <span class="item-info">
               <strong>${pr.nome}</strong>
-              <span class="pequeno">${moeda(pr.preco)}</span>
+              <span class="item-preco">${moeda(pr.preco)}</span>
             </span>
           </label>
-          <div class="item-qtd">
-            <button type="button" class="btn-mini" title="Diminuir" onclick="alterarQtdCardapio('${pr.id}', -1)">-</button>
-            <input type="number" id="qtd_prod_${pr.id}" min="1" value="${s.qtd || 1}" onchange="alterarQtdCardapio('${pr.id}', this.value, true)">
-            <button type="button" class="btn-mini" title="Aumentar" onclick="alterarQtdCardapio('${pr.id}', 1)">+</button>
-            <button type="button" class="btn-mini" title="Editar preço" onclick="editarProduto('${pr.id}')">Editar</button>
-            <button type="button" class="btn-mini" title="Remover do cardápio" onclick="removerProduto('${pr.id}')">×</button>
+          <div class="item-controls">
+            <div class="item-qtd">
+              <button type="button" class="btn-mini btn-qtd" title="Diminuir" onclick="alterarQtdCardapio('${pr.id}', -1)">−</button>
+              <input type="number" id="qtd_prod_${pr.id}" min="1" value="${s.qtd || 1}" onchange="alterarQtdCardapio('${pr.id}', this.value, true)">
+              <button type="button" class="btn-mini btn-qtd" title="Aumentar" onclick="alterarQtdCardapio('${pr.id}', 1)">+</button>
+            </div>
+            <div class="item-acoes">
+              <button type="button" class="btn-mini" title="Editar preço" onclick="editarProduto('${pr.id}')">Editar</button>
+              <button type="button" class="btn-mini btn-dng" style="padding:5px 9px;" title="Remover do cardápio" onclick="removerProduto('${pr.id}')">×</button>
+            </div>
           </div>
         `;
         divProdutos.appendChild(item);
@@ -1848,7 +1904,18 @@
       e.preventDefault();
       const nome = document.getElementById("nomeConta").value.trim();
       const whatsapp = document.getElementById("whatsConta").value.trim();
+      const whatsDigits = whatsapp.replace(/\D/g, "");
+      if (whatsDigits.length < 10) {
+        alert("Informe um WhatsApp válido com DDD (mínimo 10 dígitos) para enviar mensagens e comprovantes.");
+        document.getElementById("whatsConta").focus();
+        return;
+      }
       const modo = document.getElementById("modoConta").value;
+      if (!modo) {
+        alert("Selecione a modalidade da conta (Pagar no encerramento ou Pré-pago).");
+        document.getElementById("modoConta").focus();
+        return;
+      }
       const selCarga = document.getElementById("cargaInicial").value;
       const carga = modo === "pre-pago"
         ? (selCarga === "outro"
@@ -1882,6 +1949,15 @@
       atualizarVisibilidadeCarga();
     });
 
+    ["whatsConta", "whatsPessoa"].forEach(wid => {
+      const wel = document.getElementById(wid);
+      if (wel) wel.addEventListener("input", e => {
+        let d = e.target.value.replace(/\D/g, "").slice(0, 11);
+        if (d.length > 6) e.target.value = `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+        else if (d.length > 2) e.target.value = `(${d.slice(0,2)}) ${d.slice(2)}`;
+        else e.target.value = d;
+      });
+    });
     document.getElementById("formPessoa").addEventListener("submit", e => {
       e.preventDefault();
       const nome = document.getElementById("nomePessoa").value.trim();
@@ -2298,11 +2374,11 @@
       } catch (_) {}
     }
 
-    // === Navegação por Abas & Tema Claro/Escuro (v25) ===
-    let cantinaAbaAtiva = sessionStorage.getItem("cantina_aba_v25") || "comanda";
+    // === Navegação por Abas & Tema Claro/Escuro (v26) ===
+    let cantinaAbaAtiva = sessionStorage.getItem("cantina_aba_v26") || "comanda";
     window.mudarAbaCantina = function(aba) {
       cantinaAbaAtiva = aba || "comanda";
-      sessionStorage.setItem("cantina_aba_v25", cantinaAbaAtiva);
+      sessionStorage.setItem("cantina_aba_v26", cantinaAbaAtiva);
       document.querySelectorAll("#cantinaNav button[data-ctab]").forEach(btn => {
         btn.classList.toggle("on", btn.dataset.ctab === cantinaAbaAtiva);
       });
