@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cantina — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#1f3864">
@@ -21,21 +21,25 @@
       --mu: #667085;
       --bd: #dde2ec;
       --ac: #1f3864;
+      --pr: #1f3864;
       --ok: #1d7a46;
       --wn: #b54708;
       --er: #b42318;
       --bl: #175cd3;
       --sf2: #f8fafc;
       color-scheme: light;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
         --bg: #0e1320;
         --sf: #182033;
         --tx: #e8ecf5;
         --mu: #98a2b3;
         --bd: #2b3650;
         --ac: #7aa2f7;
+        --pr: #7aa2f7;
         --ok: #4ade80;
         --wn: #fbbf24;
         --er: #f87171;
@@ -44,72 +48,122 @@
         color-scheme: dark;
       }
     }
+    :root[data-theme="dark"] {
+      --bg: #0e1320;
+      --sf: #182033;
+      --tx: #e8ecf5;
+      --mu: #98a2b3;
+      --bd: #2b3650;
+      --ac: #7aa2f7;
+      --pr: #7aa2f7;
+      --ok: #4ade80;
+      --wn: #fbbf24;
+      --er: #f87171;
+      --bl: #7aa2f7;
+      --sf2: #1e293b;
+      color-scheme: dark;
+    }
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--tx);
-      font: 14px/1.45 -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
+
+    /* Sticky Header matching Site Principal */
     header.top-hdr {
       background: var(--sf);
       border-bottom: 1px solid var(--bd);
       padding: 10px 16px;
       position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      top: env(safe-area-inset-top, 0px);
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
     }
-    .hdr-inner {
-      max-width: 1060px;
-      margin: 0 auto;
-    }
+    .hdr-inner { max-width: 1200px; margin: 0 auto; }
     .hd {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
+      margin-bottom: 10px;
     }
-    .hd-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .hd-brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
     #hlg {
       flex: none;
       background: #fff;
       border-radius: 10px;
       border: 1px solid var(--bd);
-      padding: 3px 8px;
+      padding: 4px 8px;
       display: flex;
       align-items: center;
     }
-    #hlg img { height: 44px; width: auto; display: block; }
-    .hd h1 { margin: 0; font-size: 19px; color: var(--ac); letter-spacing: .2px; }
-    .hs { font-size: 12px; color: var(--mu); }
-    @media (max-width: 600px) {
-      .hx { display: none; }
-      .hd h1 { font-size: 16.5px; }
-      #hlg img { height: 36px; }
+    #hlg img { height: 42px; width: auto; display: block; object-fit: contain; }
+    .hd h1 { margin: 0; font-size: 19px; color: var(--ac); letter-spacing: .2px; line-height: 1.2; }
+    .hs { font-size: 12px; color: var(--mu); margin-top: 2px; }
+    .hdr-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .theme-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 12px; font-size: 12px; font-weight: 600;
+      border-radius: 999px; border: 1px solid var(--bd);
+      background: var(--bg); color: var(--tx); cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
     }
-    .hdr-actions {
+
+    /* Navigation Tabs matching Site Principal (green active pill) */
+    nav.cantina-nav {
       display: flex;
-      flex-wrap: wrap;
       gap: 6px;
+      flex-wrap: wrap;
       align-items: center;
     }
-    main.container {
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 14px 16px 32px;
+    nav.cantina-nav button {
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--bd);
+      background: var(--sf);
+      color: var(--tx);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background .15s, border-color .15s, transform .08s;
+      margin: 0;
     }
+    nav.cantina-nav button:hover { background: var(--sf2); }
+    nav.cantina-nav button.on {
+      background: #c6f1d0;
+      color: #0f3d1c;
+      border-color: #2e9e4f;
+      font-weight: 700;
+    }
+    :root[data-theme="dark"] nav.cantina-nav button.on {
+      background: rgba(74, 222, 128, 0.22);
+      color: #86efac;
+      border-color: #4ade80;
+    }
+
+    main.container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 16px 36px;
+    }
+
+    /* Banner Tema & Sync Bar */
     .banner-tema {
-      background: linear-gradient(135deg, rgba(31,56,100,.08), rgba(29,122,70,.08));
+      background: linear-gradient(135deg, rgba(31,56,100,.07), rgba(29,122,70,.08));
       border: 1px solid var(--bd);
       border-left: 4px solid var(--ok);
-      border-radius: 10px;
-      padding: 11px 14px;
+      border-radius: 12px;
+      padding: 12px 14px;
       margin-bottom: 12px;
     }
     .banner-escala {
@@ -120,51 +174,151 @@
       color: var(--tx);
       line-height: 1.45;
     }
-    section {
+    .sync-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: var(--sf); border: 1px solid var(--bd); border-radius: 12px;
+      padding: 9px 12px; margin-bottom: 14px; font-size: 13px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .sync-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+    .sync-ok { background: #dcfce7; color: #166534; }
+    .sync-wait { background: #fef3c7; color: #92400e; }
+    .sync-err { background: #fee2e2; color: #991b1b; }
+
+    /* Sections / Cards */
+    section.tab-sec {
       background: var(--sf);
       border: 1px solid var(--bd);
       border-radius: 12px;
       padding: 16px;
-      margin: 14px 0;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      margin: 0 0 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
+    section.tab-sec[hidden] { display: none !important; }
     section h2 {
-      margin: 0 0 12px;
-      font-size: 16px;
+      margin: 0 0 14px;
+      font-size: 16.5px;
       color: var(--ac);
-      padding-bottom: 6px;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--bd);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    section h3 { margin: 16px 0 6px; font-size: 14px; color: var(--ac); }
-    input, select, button {
+    section h3 { margin: 18px 0 8px; font-size: 14.5px; color: var(--ac); }
+
+    /* Inputs & Buttons */
+    input, select, button, textarea {
       font: inherit;
       color: var(--tx);
       background: var(--sf);
       border: 1px solid var(--bd);
       border-radius: 8px;
-      padding: 8px 10px;
-      margin: 2px;
+      padding: 8px 11px;
+      margin: 0;
     }
-    button { cursor: pointer; transition: filter .15s, background .15s; }
+    input:focus, select:focus {
+      outline: 2px solid rgba(31, 56, 100, 0.25);
+      border-color: var(--ac);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: filter .15s, background .15s, transform .06s;
+    }
     button:hover { filter: brightness(0.96); }
-    .linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .cartao {
-      display: inline-block;
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primario, button[type="submit"] {
+      background: var(--ac);
+      color: #fff;
+      border: 1px solid var(--ac);
+      padding: 9px 15px;
+      font-weight: 700;
+    }
+    :root[data-theme="dark"] .btn-primario, :root[data-theme="dark"] button[type="submit"] {
+      color: #0e1320;
+    }
+    .btn-guia {
+      background: var(--ok);
+      color: #fff;
+      border: 1px solid var(--ok);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+    .btn-sec, button.secundario {
+      background: var(--sf2);
+      color: var(--tx);
+      border: 1px solid var(--bd);
+      padding: 8px 13px;
+    }
+    .btn-dng {
+      background: rgba(180, 35, 24, 0.08);
+      color: var(--er);
+      border: 1px solid rgba(180, 35, 24, 0.3);
+      padding: 8px 13px;
+    }
+    .btn-whats {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .btn-whats:hover { background: #15803d; }
+    .btn-mini {
+      padding: 5px 10px;
+      font-size: 12px;
       border: 1px solid var(--bd);
       background: var(--sf2);
-      padding: 10px;
-      margin: 6px;
-      text-align: center;
-      border-radius: 10px;
+      border-radius: 6px;
+      font-weight: 600;
     }
+
+    /* Form grids */
+    .linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .field label, .field .lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mu);
+    }
+    .field input, .field select { width: 100%; min-width: 0; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
     .pequeno { color: var(--mu); font-size: 12.5px; }
     .negativo { color: var(--er); font-weight: 700; }
     .positivo { color: var(--ok); font-weight: 700; }
+
+    /* Cardapio Grid */
     .grade-cardapio {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
     }
     .item-cardapio {
       display: flex;
@@ -174,62 +328,116 @@
       border: 1px solid var(--bd);
       background: var(--sf2);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 10px 12px;
       font-size: 13.5px;
-      transition: border-color .15s, background .15s;
+      transition: border-color .15s, background .15s, box-shadow .15s;
     }
     .item-cardapio.selecionado {
       border-color: var(--ac);
       background: rgba(31, 56, 100, 0.08);
+      box-shadow: 0 2px 6px rgba(31, 56, 100, 0.12);
     }
-    .item-check { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; min-width: 0; }
+    :root[data-theme="dark"] .item-cardapio.selecionado {
+      background: rgba(122, 162, 247, 0.14);
+    }
+    .item-check { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; min-width: 0; }
     .item-check input[type="checkbox"] {
-      width: 18px; height: 18px; margin: 0; cursor: pointer; accent-color: var(--ac); flex-shrink: 0;
+      width: 20px; height: 20px; margin: 0; cursor: pointer; accent-color: var(--ac); flex-shrink: 0;
     }
-    .item-info { display: flex; flex-direction: column; line-height: 1.25; }
-    .item-qtd { display: flex; align-items: center; gap: 3px; }
+    .item-info { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+    .item-info strong { overflow: hidden; text-overflow: ellipsis; }
+    .item-qtd { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .item-qtd input {
-      width: 44px; text-align: center; padding: 3px 4px; margin: 0; font-size: 13px;
+      width: 44px; text-align: center; padding: 4px; font-size: 13.5px; font-weight: 700;
       border: 1px solid var(--bd); border-radius: 6px;
     }
-    .btn-mini {
-      padding: 4px 8px; font-size: 12px; margin: 0;
-      border: 1px solid var(--bd); background: var(--sf); border-radius: 6px;
-    }
+
+    /* Comanda Bar */
     .barra-comanda {
-      margin-top: 12px; padding: 12px;
-      border: 1px solid var(--bd); border-left: 4px solid var(--ac);
-      background: var(--sf2); border-radius: 10px;
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--bd);
+      border-left: 4px solid var(--ac);
+      background: var(--sf2);
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
     }
-    .btn-primario {
-      background: var(--ac); color: #fff; border: 1px solid var(--ac);
-      border-radius: 8px; padding: 8px 14px; font-weight: 600;
+
+    /* Participant QR Cards */
+    #pessoas {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
     }
-    .btn-primario:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-guia {
-      background: var(--ok); color: #fff; border: 1px solid var(--ok);
-      border-radius: 8px; padding: 7px 12px; font-weight: 600; font-size: 13px;
+    .cartao {
+      border: 1px solid var(--bd);
+      background: var(--sf2);
+      padding: 12px;
+      text-align: center;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
-    .btn-whats {
-      background: #16a34a; color: #fff; border: none;
-      border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 700; margin-left: 8px;
+    .cartao .id-tag { font-size: 10.5px; color: var(--mu); font-family: monospace; word-break: break-all; }
+    .btn-transf {
+      margin-top: 4px; padding: 5px 10px; font-size: 12px; border-radius: 6px;
+      background: var(--sf); color: var(--ac); border: 1px solid var(--bd);
     }
-    .btn-whats:hover { background: #15803d; }
+    .transf-box {
+      width: 100%; margin-top: 6px; padding: 8px; border: 1px dashed var(--ac);
+      border-radius: 8px; background: var(--sf); text-align: left;
+    }
+    .transf-box select { width: 100%; font-size: 12.5px; padding: 6px; margin: 4px 0; }
+
     #leitor { max-width: 420px; margin-top: 10px; }
-    .tbl-wrap { overflow-x: auto; border: 1px solid var(--bd); border-radius: 10px; margin-top: 10px; }
+
+    /* Tables */
+    .tbl-wrap { overflow-x: auto; border: 1px solid var(--bd); border-radius: 10px; margin-top: 10px; background: var(--sf); }
     table { border-collapse: collapse; width: 100%; }
-    td, th { border-bottom: 1px solid var(--bd); text-align: left; padding: 8px 10px; }
-    th { font-size: 12px; color: var(--mu); background: var(--sf2); }
-    .sync-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
-      background: var(--sf); border: 1px solid var(--bd); border-radius: 10px;
-      padding: 8px 12px; margin-bottom: 12px; font-size: 13px;
+    td, th { border-bottom: 1px solid var(--bd); text-align: left; padding: 9px 10px; }
+    th { font-size: 12px; color: var(--mu); background: var(--sf2); white-space: nowrap; }
+
+    /* Fechamento de Caixa KPIs & Charts */
+    .fc-wrap { margin: 14px 0 16px; display: flex; flex-direction: column; gap: 12px; }
+    .fc-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+    .fc-kpi {
+      background: var(--sf2); border: 1px solid var(--bd); border-left: 4px solid var(--ac);
+      border-radius: 10px; padding: 11px 13px;
     }
-    .sync-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
-    .sync-ok { background: #dcfce7; color: #166534; }
-    .sync-wait { background: #fef3c7; color: #92400e; }
-    .sync-err { background: #fee2e2; color: #991b1b; }
+    .fc-kpi.ok { border-left-color: var(--ok); }
+    .fc-kpi.er { border-left-color: var(--er); }
+    .fc-kpi.wn { border-left-color: var(--wn); }
+    .fc-kpi-lbl { font-size: 12px; color: var(--mu); font-weight: 600; }
+    .fc-kpi-val { font-size: 21px; font-weight: 800; color: var(--tx); margin: 2px 0; }
+    .fc-kpi.ok .fc-kpi-val { color: var(--ok); }
+    .fc-kpi.er .fc-kpi-val { color: var(--er); }
+    .fc-kpi-sub { font-size: 11.5px; color: var(--mu); }
+    .fc-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .fc-card { background: var(--sf2); border: 1px solid var(--bd); border-radius: 10px; padding: 12px 14px; }
+    .fc-card h4 { margin: 0 0 10px; font-size: 13.5px; color: var(--ac); display: flex; justify-content: space-between; align-items: center; }
+    .fc-prog-track { height: 16px; border-radius: 999px; background: rgba(180,35,24,0.16); overflow: hidden; display: flex; border: 1px solid var(--bd); }
+    .fc-prog-fill { height: 100%; background: var(--ok); transition: width .3s ease; }
+    .fc-leg { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--mu); }
+    .fc-leg b { color: var(--tx); }
+    .fc-bar-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+    .fc-bar-item { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+    .fc-bar-head { display: flex; justify-content: space-between; gap: 8px; }
+    .fc-bar-bg { height: 10px; border-radius: 999px; background: var(--bd); overflow: hidden; }
+    .fc-bar-fg { height: 100%; border-radius: 999px; background: var(--ac); }
+    .fc-bar-fg.ok { background: var(--ok); }
+    .fc-filtros { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0 8px; }
+    .fc-pill { padding: 6px 12px; border-radius: 999px; font-size: 12.5px; border: 1px solid var(--bd); background: var(--sf2); color: var(--tx); }
+    .fc-pill.ativo { background: var(--ac); color: #fff; border-color: var(--ac); font-weight: 700; }
+
+    /* Auth Gate & Modal Guia */
     .auth-gate {
       position: fixed; inset: 0; z-index: 9999;
       background: rgba(15, 23, 42, 0.88);
@@ -245,7 +453,7 @@
     .modal-guia {
       position: fixed; inset: 0; z-index: 9998;
       background: rgba(15, 23, 42, 0.78);
-      display: flex; align-items: center; justify-content: center; padding: 14px;
+      display: flex; align-items: center; justify-content: center; padding: 12px;
     }
     .modal-guia[hidden] { display: none; }
     .modal-guia-box {
@@ -260,41 +468,77 @@
     }
     .modal-guia-hdr strong { color: var(--ac); font-size: 15px; }
     .modal-guia-frame { flex: 1; width: 100%; border: none; background: #fff; }
-    .app-footer{margin:16px auto 18px;max-width:1000px;padding:10px 14px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;font-size:12px;line-height:1.5;color:var(--mu);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px}.app-footer b{color:var(--tx)}.app-footer code{background:var(--bg);border:1px solid var(--bd);border-radius:5px;padding:1px 6px;font-size:11.5px;color:var(--tx);word-break:break-all}@media print{.app-footer{display:none}}
-  
-    /* v20: Transferencia de conta & Fechamento de Caixa */
-    .cartao { vertical-align: top; min-width: 175px; max-width: 230px; }
-    .cartao .id-tag { font-size: 10.5px; color: var(--mu); font-family: monospace; margin-top: 2px; word-break: break-all; }
-    .btn-transf { margin-top: 6px; padding: 4px 8px; font-size: 11.5px; border-radius: 6px; background: var(--sf); color: var(--ac); border: 1px solid var(--bd); }
-    .transf-box { margin-top: 6px; padding: 6px; border: 1px dashed var(--ac); border-radius: 8px; background: var(--sf); text-align: left; }
-    .transf-box select { width: 100%; font-size: 12px; padding: 5px 6px; margin: 4px 0; }
-    .fc-wrap { margin: 12px 0 16px; display: flex; flex-direction: column; gap: 12px; }
-    .fc-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
-    .fc-kpi { background: var(--sf2); border: 1px solid var(--bd); border-left: 4px solid var(--ac); border-radius: 10px; padding: 10px 12px; }
-    .fc-kpi.ok { border-left-color: var(--ok); }
-    .fc-kpi.er { border-left-color: var(--er); }
-    .fc-kpi.wn { border-left-color: var(--wn); }
-    .fc-kpi-lbl { font-size: 12px; color: var(--mu); font-weight: 600; }
-    .fc-kpi-val { font-size: 20px; font-weight: 800; color: var(--tx); margin: 2px 0; }
-    .fc-kpi.ok .fc-kpi-val { color: var(--ok); }
-    .fc-kpi.er .fc-kpi-val { color: var(--er); }
-    .fc-kpi-sub { font-size: 11.5px; color: var(--mu); }
-    .fc-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-    .fc-card { background: var(--sf2); border: 1px solid var(--bd); border-radius: 10px; padding: 12px 14px; }
-    .fc-card h4 { margin: 0 0 10px; font-size: 13.5px; color: var(--ac); display: flex; justify-content: space-between; align-items: center; }
-    .fc-prog-track { height: 18px; border-radius: 999px; background: rgba(180,35,24,0.16); overflow: hidden; display: flex; border: 1px solid var(--bd); }
-    .fc-prog-fill { height: 100%; background: var(--ok); transition: width .3s ease; }
-    .fc-leg { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--mu); }
-    .fc-leg b { color: var(--tx); }
-    .fc-bar-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
-    .fc-bar-item { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
-    .fc-bar-head { display: flex; justify-content: space-between; gap: 8px; }
-    .fc-bar-bg { height: 10px; border-radius: 999px; background: var(--bd); overflow: hidden; }
-    .fc-bar-fg { height: 100%; border-radius: 999px; background: var(--ac); }
-    .fc-bar-fg.ok { background: var(--ok); }
-    .fc-filtros { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 8px; }
-    .fc-pill { padding: 5px 11px; border-radius: 999px; font-size: 12.5px; border: 1px solid var(--bd); background: var(--sf2); color: var(--tx); }
-    .fc-pill.ativo { background: var(--ac); color: #fff; border-color: var(--ac); font-weight: 600; }
+
+    /* Footer */
+    .app-footer {
+      margin: 16px auto 18px; max-width: 1200px; padding: 10px 14px;
+      background: var(--sf); border: 1px solid var(--bd); border-radius: 10px;
+      font-size: 12px; line-height: 1.5; color: var(--mu);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px;
+    }
+    .app-footer b { color: var(--tx); }
+    .app-footer code { background: var(--bg); border: 1px solid var(--bd); border-radius: 5px; padding: 1px 6px; font-size: 11.5px; color: var(--tx); word-break: break-all; }
+    @media print { .app-footer { display: none; } }
+
+    /* Mobile-first responsiveness (<= 768px) */
+    @media (max-width: 768px) {
+      html, body { max-width: 100%; overflow-x: hidden; }
+      .hx { display: none; }
+      header.top-hdr { padding: 8px 12px; }
+      .hd { margin-bottom: 8px; gap: 8px; }
+      .hd h1 { font-size: 16px; }
+      #hlg img { height: 34px; }
+      .hdr-actions { width: 100%; justify-content: space-between; }
+      .hdr-actions .btn-guia { flex: 1; justify-content: center; }
+
+      nav.cantina-nav {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        width: 100%;
+      }
+      nav.cantina-nav button {
+        width: 100%;
+        min-height: 40px;
+        padding: 7px 8px;
+        font-size: 13px;
+        justify-content: center;
+      }
+
+      main.container { padding: 10px 10px 28px; }
+      section.tab-sec { padding: 12px; border-radius: 10px; }
+      input, select, button { font-size: 16px; min-height: 44px; }
+      input[type="checkbox"] { min-height: 0; }
+      .btn-mini { min-height: 36px; font-size: 13px; padding: 6px 10px; }
+      .btn-mini.btn-qtd { min-width: 38px; min-height: 38px; font-size: 16px; }
+
+      .form-grid { grid-template-columns: 1fr; gap: 8px; }
+      .form-actions { flex-direction: column; align-items: stretch; }
+      .form-actions button { width: 100%; }
+
+      .grade-cardapio { grid-template-columns: 1fr; gap: 8px; }
+      .item-cardapio { padding: 10px; }
+      .item-qtd input { min-height: 38px; width: 46px; font-size: 15px; }
+
+      .barra-comanda {
+        position: sticky;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        z-index: 20;
+        flex-direction: column;
+        align-items: stretch;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
+      }
+      .barra-comanda .linha { width: 100%; }
+      .barra-comanda select, .barra-comanda button { width: 100%; }
+
+      #pessoas { grid-template-columns: 1fr; }
+      .fc-kpis { grid-template-columns: repeat(2, 1fr); }
+      .fc-charts { grid-template-columns: 1fr; }
+      .fc-pill { min-height: 36px; font-size: 12.5px; }
+      .sync-bar { flex-direction: column; align-items: flex-start; }
+      .sync-bar .linha { width: 100%; }
+      .sync-bar .linha button { flex: 1; }
+    }
   </style>
 </head>
 <body>
@@ -309,9 +553,16 @@
           </div>
         </div>
         <div class="hdr-actions">
-          <button type="button" id="btnAbrirGuia" class="btn-guia">📖 Guia de Treinamento (PDF)</button>
+          <button type="button" id="btnTemaCantina" class="theme-btn" onclick="toggleTemaCantina()">🌙 Escuro</button>
+          <button type="button" id="btnAbrirGuia" class="btn-guia">📖 Guia (PDF)</button>
         </div>
       </div>
+      <nav class="cantina-nav" id="cantinaNav" aria-label="Navegação da Cantina">
+        <button type="button" data-ctab="comanda" class="on" onclick="mudarAbaCantina('comanda')">🛒 Comanda</button>
+        <button type="button" data-ctab="pagar" onclick="mudarAbaCantina('pagar')">💰 Pagamento / PIX</button>
+        <button type="button" data-ctab="contas" onclick="mudarAbaCantina('contas')">👥 Contas &amp; QR</button>
+        <button type="button" data-ctab="caixa" onclick="mudarAbaCantina('caixa')">📊 Caixa &amp; Resumo</button>
+      </nav>
     </div>
   </header>
 
@@ -338,17 +589,27 @@
       </div>
     </div>
 
-  <section>
+  <section class="tab-sec" data-csec="contas" hidden>
     <h2>1. Criar conta</h2>
-    <form id="formConta" class="linha">
-      <input id="nomeConta" placeholder="Nome da família ou pessoa" required>
-      <input id="whatsConta" type="tel" placeholder="WhatsApp (opcional, com DDD)">
-      <select id="modoConta">
-        <option value="fiado">Pagar no encerramento</option>
-        <option value="pre-pago">Pré-pago</option>
-      </select>
-      <label for="cargaInicial" class="pequeno" style="font-weight:bold;color:#1e293b;">Carga de Valor Pré-pago:</label>
-      <select id="cargaInicial">
+    <form id="formConta" class="form-grid">
+      <div class="field">
+        <span class="lbl">Nome da família ou pessoa</span>
+        <input id="nomeConta" placeholder="Ex.: Família Silva ou João" required>
+      </div>
+      <div class="field">
+        <span class="lbl">WhatsApp (opcional, com DDD)</span>
+        <input id="whatsConta" type="tel" inputmode="numeric" placeholder="(61) 99999-9999">
+      </div>
+      <div class="field">
+        <span class="lbl">Modalidade</span>
+        <select id="modoConta">
+          <option value="fiado">Pagar no encerramento</option>
+          <option value="pre-pago">Pré-pago</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cargaInicial" class="lbl">Carga de Valor Pré-pago</label>
+        <select id="cargaInicial">
         <option value="0">Sem carga inicial (R$ 0,00)</option>
         <option value="5">R$ 5,00</option>
         <option value="10">R$ 10,00</option>
@@ -371,68 +632,107 @@
         <option value="95">R$ 95,00</option>
         <option value="100">R$ 100,00</option>
         <option value="outro">Outro valor...</option>
-      </select>
-      <input id="cargaOutro" type="number" min="0.01" step="0.01" placeholder="Outro valor (R$)" hidden style="width:140px;">
-      <button type="submit">Criar conta</button>
+        </select>
+      </div>
+      <div class="field" id="wrapCargaOutro" hidden>
+        <span class="lbl">Outro valor (R$)</span>
+        <input id="cargaOutro" type="number" min="0.01" step="0.01" placeholder="0,00" hidden>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primario">➕ Criar conta</button>
+      </div>
     </form>
-    <div class="linha" style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;">
+    <div class="form-actions" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--bd);">
       <span class="pequeno"><strong>Importar do Retiro (com WhatsApp):</strong></span>
-      <button type="button" id="btnImportarSupabase" class="btn-primario" style="padding:6px 12px;font-size:0.9em;">Importar inscritos (Supabase)</button>
-      <button type="button" id="btnImportarCsv" style="padding:6px 12px;font-size:0.9em;">Importar CSV do Retiro</button>
+      <button type="button" id="btnImportarSupabase" class="btn-primario">☁️ Importar inscritos (Supabase)</button>
+      <button type="button" id="btnImportarCsv" class="btn-sec">📄 Importar CSV do Retiro</button>
       <input type="file" id="inputCsvRetiro" accept=".csv,text/csv" hidden>
     </div>
   </section>
 
-  <section>
-    <h2>2. Cadastrar participante</h2>
-    <form id="formPessoa" class="linha">
-      <input id="nomePessoa" placeholder="Nome do participante" required>
-      <input id="whatsPessoa" type="tel" placeholder="WhatsApp (opcional, com DDD)">
-      <select id="contaPessoa" required></select>
-      <button type="submit">Cadastrar participante</button>
+  <section class="tab-sec" data-csec="contas" hidden>
+    <h2>2. Cadastrar participante &amp; Cartões QR</h2>
+    <form id="formPessoa" class="form-grid">
+      <div class="field">
+        <span class="lbl">Nome do participante</span>
+        <input id="nomePessoa" placeholder="Nome completo" required>
+      </div>
+      <div class="field">
+        <span class="lbl">WhatsApp (opcional, com DDD)</span>
+        <input id="whatsPessoa" type="tel" inputmode="numeric" placeholder="(61) 99999-9999">
+      </div>
+      <div class="field">
+        <span class="lbl">Vincular à conta</span>
+        <select id="contaPessoa" required></select>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primario">👤 Cadastrar participante</button>
+      </div>
     </form>
     <div id="pessoas"></div>
   </section>
 
-  <section>
-    <h2>3. Cardápio e seleção rápida para comanda</h2>
-    <form id="formProduto" class="linha">
-      <input id="nomeProduto" placeholder="Novo produto" required>
-      <input id="precoProduto" type="number" min="0.01" step="0.01" placeholder="Preço" required>
-      <button type="submit">Adicionar produto</button>
-      <button id="btnRestaurarCardapio" type="button">Restaurar cardápio padrão</button>
-    </form>
+  <section class="tab-sec" data-csec="comanda">
+    <h2>🛒 Cardápio e seleção rápida para comanda</h2>
+    <details style="margin-bottom:10px;border:1px dashed var(--bd);border-radius:10px;padding:8px 12px;background:var(--sf2);">
+      <summary style="cursor:pointer;font-weight:600;font-size:13px;color:var(--ac);">➕ Adicionar produto ou restaurar cardápio</summary>
+      <form id="formProduto" class="form-grid" style="margin-top:10px;">
+        <div class="field">
+          <span class="lbl">Nome do produto</span>
+          <input id="nomeProduto" placeholder="Ex.: Pastel de Carne" required>
+        </div>
+        <div class="field">
+          <span class="lbl">Preço (R$)</span>
+          <input id="precoProduto" type="number" min="0.01" step="0.01" placeholder="0,00" required>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primario">Adicionar produto</button>
+          <button id="btnRestaurarCardapio" type="button" class="btn-sec">Restaurar padrão</button>
+        </div>
+      </form>
+    </details>
     <p class="pequeno">Marque as caixas dos itens consumidos, ajuste a quantidade e clique em <strong>Lançar na comanda</strong> (ou toque em "Editar" / "×" para gerenciar o cardápio):</p>
     <div id="listaProdutos" class="grade-cardapio"></div>
     <div class="barra-comanda">
-      <div class="linha" style="flex:1;min-width:240px;">
+      <div class="linha" style="flex:1;min-width:220px;">
         <label for="pessoaComandaRapida"><strong>Comanda:</strong></label>
-        <select id="pessoaComandaRapida" style="flex:1;min-width:180px;"></select>
-        <button id="btnLer" type="button">Ler QR Code</button>
+        <select id="pessoaComandaRapida" style="flex:1;min-width:160px;"></select>
+        <button id="btnLer" type="button" class="btn-sec">📷 Ler QR Code</button>
       </div>
       <div class="linha">
-        <span id="resumoSelecao" style="font-weight:bold;color:#1e3a8a;">0 itens — R$ 0,00</span>
-        <button id="btnLancarSelecionados" type="button" class="btn-primario" disabled>Lançar na comanda</button>
-        <button id="btnLimparSelecao" type="button">Limpar</button>
+        <span id="resumoSelecao" style="font-weight:800;color:var(--ac);">0 itens — R$ 0,00</span>
+        <button id="btnLancarSelecionados" type="button" class="btn-primario" disabled>✅ Lançar na comanda</button>
+        <button id="btnLimparSelecao" type="button" class="btn-sec">Limpar</button>
       </div>
     </div>
     <div id="leitor" hidden></div>
   </section>
 
-  <section>
-    <h2>4. Registrar pagamento ou recarga</h2>
-    <form id="formPagamento" class="linha">
-      <select id="contaPagamento" required></select>
-      <input id="valorPagamento" type="number" min="0.01" step="0.01" placeholder="Valor" required>
-      <select id="formaPagamento">
-        <option value="PIX">PIX</option>
-        <option value="Dinheiro">Dinheiro</option>
-        <option value="Cartão">Cartão</option>
-      </select>
-      <button type="button" id="btnPixCantina" class="secundario">Gerar QR PIX (final ,98)</button>
-      <button type="submit">Registrar</button>
+  <section class="tab-sec" data-csec="pagar" hidden>
+    <h2>💰 Registrar pagamento ou recarga</h2>
+    <form id="formPagamento" class="form-grid">
+      <div class="field">
+        <span class="lbl">Conta / Família</span>
+        <select id="contaPagamento" required></select>
+      </div>
+      <div class="field">
+        <span class="lbl">Valor recebido (R$)</span>
+        <input id="valorPagamento" type="number" min="0.01" step="0.01" placeholder="0,00" required>
+      </div>
+      <div class="field">
+        <span class="lbl">Forma de pagamento</span>
+        <select id="formaPagamento">
+          <option value="PIX">PIX</option>
+          <option value="Dinheiro">Dinheiro</option>
+          <option value="Cartão">Cartão</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button type="button" id="btnPixCantina" class="btn-sec">📱 Gerar QR PIX (,98)</button>
+        <button type="submit" class="btn-primario">✅ Registrar</button>
+      </div>
     </form>
-    <div id="pixCantinaBox" hidden style="margin-top:12px;padding:12px;border:1px solid #d1d5db;border-radius:10px;background:#f8fafc;text-align:center;">
+    <div id="pixCantinaBox" hidden style="margin-top:12px;padding:14px;border:1px solid var(--bd);border-radius:10px;background:var(--sf2);text-align:center;">
       <div><strong>PIX PagSeguro — Cantina Retiro 2027</strong></div>
       <div class="pequeno" style="margin:4px 0;">Chave celular: <strong>(61) 99286-9501</strong> · Inclui <strong>+R$ 0,98</strong> de identificação da Cantina</div>
       <div id="pixCantinaValor" style="font-size:20px;font-weight:700;color:#15803d;margin:6px 0;"></div>
@@ -444,12 +744,12 @@
     </div>
   </section>
 
-  <section>
-    <h2>5. Resumo das contas e encerramento</h2>
-    <div class="linha">
-      <button id="btnExportar" type="button">Exportar CSV (Excel)</button>
-      <button id="btnGmailTesCantina" type="button" style="background:var(--pr);color:#fff;border-color:var(--pr);">✉ Enviar Resumo p/ Tesouraria (Gmail)</button>
-      <button id="btnLimpar" type="button">Zerar tudo</button>
+  <section class="tab-sec" data-csec="caixa" hidden>
+    <h2>📊 Resumo das contas e encerramento</h2>
+    <div class="form-actions">
+      <button id="btnExportar" type="button" class="btn-guia">📥 Exportar CSV (Excel)</button>
+      <button id="btnGmailTesCantina" type="button" class="btn-primario">✉ Enviar Resumo p/ Tesouraria (Gmail)</button>
+      <button id="btnLimpar" type="button" class="btn-dng">🗑 Zerar tudo</button>
     </div>
     <div id="painelFechamentoCaixa" class="fc-wrap"></div>
     <div id="filtrosContas" class="fc-filtros">
@@ -489,8 +789,8 @@
 
   </main>
   <footer class="app-footer">
-    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v22</b> (07/12/2026 · <code>cantina-retiro-pwa-v22-2026-12-07</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
-    <div><b>URL:</b> <code>https://cantina-retiro-ibct-2027.vercel.app/</code></div>
+    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v24</b> (08/12/2026 · <code>cantina-retiro-pwa-v24-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
+    <div><b>URL:</b> <code>https://cantina-retiro.ibct.org.br/</code></div>
   </footer>
 
   <div id="modalGuiaPdf" class="modal-guia" hidden>
@@ -1908,6 +2208,50 @@
         }
       } catch (_) {}
     }
+
+    // === Navegação por Abas & Tema Claro/Escuro (v24) ===
+    let cantinaAbaAtiva = sessionStorage.getItem("cantina_aba_v24") || "comanda";
+    window.mudarAbaCantina = function(aba) {
+      cantinaAbaAtiva = aba || "comanda";
+      sessionStorage.setItem("cantina_aba_v24", cantinaAbaAtiva);
+      document.querySelectorAll("#cantinaNav button[data-ctab]").forEach(btn => {
+        btn.classList.toggle("on", btn.dataset.ctab === cantinaAbaAtiva);
+      });
+      document.querySelectorAll("section.tab-sec[data-csec]").forEach(sec => {
+        sec.hidden = (sec.dataset.csec !== cantinaAbaAtiva);
+      });
+    };
+    (function initCantinaUiV24() {
+      const savedTheme = localStorage.getItem("r27_theme") || "";
+      if (savedTheme === "dark" || savedTheme === "light") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+      const btnT = document.getElementById("btnTemaCantina");
+      const updBtnT = () => {
+        if (!btnT) return;
+        const curT = document.documentElement.getAttribute("data-theme") ||
+          (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        btnT.textContent = curT === "dark" ? "☀️ Claro" : "🌙 Escuro";
+      };
+      window.toggleTemaCantina = function() {
+        const curT = document.documentElement.getAttribute("data-theme") ||
+          (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        const nxt = curT === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", nxt);
+        localStorage.setItem("r27_theme", nxt);
+        updBtnT();
+      };
+      updBtnT();
+
+      const selCarga = document.getElementById("cargaInicial");
+      const wrapOutro = document.getElementById("wrapCargaOutro");
+      if (selCarga && wrapOutro) {
+        const syncWrapOutro = () => { wrapOutro.hidden = (selCarga.value !== "outro"); };
+        selCarga.addEventListener("change", syncWrapOutro);
+        syncWrapOutro();
+      }
+      mudarAbaCantina(cantinaAbaAtiva);
+    })();
   </script>
 </body>
 </html>
