@@ -194,6 +194,62 @@
       margin: 0 0 14px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
+    [hidden] { display: none !important; }
+    .prepago-box {
+      grid-column: 1 / -1;
+      background: var(--sf2);
+      border: 1px solid var(--bd);
+      border-left: 4px solid var(--ac);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .prepago-box .lbl {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ac);
+    }
+    .prepago-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .prepago-pill {
+      min-height: 38px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--bd);
+      background: var(--sf);
+      color: var(--tx);
+      cursor: pointer;
+    }
+    .prepago-pill.ativo {
+      background: var(--ac);
+      color: #fff;
+      border-color: var(--ac);
+      box-shadow: 0 2px 6px rgba(31, 56, 100, 0.18);
+    }
+    :root[data-theme="dark"] .prepago-pill.ativo {
+      color: #0e1320;
+    }
+    .prepago-outro-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--bd);
+    }
+    .prepago-outro-wrap input {
+      max-width: 200px;
+      font-weight: 700;
+    }
     section.tab-sec[hidden] { display: none !important; }
     section h2 {
       margin: 0 0 14px;
@@ -741,36 +797,22 @@
           <option value="pre-pago">Pré-pago</option>
         </select>
       </div>
-      <div class="field" id="wrapCargaInicial" hidden>
-        <label for="cargaInicial" class="lbl">Carga de Valor Pré-pago</label>
-        <select id="cargaInicial">
-        <option value="0">Sem carga inicial (R$ 0,00)</option>
-        <option value="5">R$ 5,00</option>
-        <option value="10">R$ 10,00</option>
-        <option value="15">R$ 15,00</option>
-        <option value="20">R$ 20,00</option>
-        <option value="25">R$ 25,00</option>
-        <option value="30">R$ 30,00</option>
-        <option value="35">R$ 35,00</option>
-        <option value="40">R$ 40,00</option>
-        <option value="45">R$ 45,00</option>
-        <option value="50">R$ 50,00</option>
-        <option value="55">R$ 55,00</option>
-        <option value="60">R$ 60,00</option>
-        <option value="65">R$ 65,00</option>
-        <option value="70">R$ 70,00</option>
-        <option value="75">R$ 75,00</option>
-        <option value="80">R$ 80,00</option>
-        <option value="85">R$ 85,00</option>
-        <option value="90">R$ 90,00</option>
-        <option value="95">R$ 95,00</option>
-        <option value="100">R$ 100,00</option>
-        <option value="outro">Outro valor...</option>
-        </select>
-      </div>
-      <div class="field" id="wrapCargaOutro" hidden>
-        <span class="lbl">Outro valor (R$)</span>
-        <input id="cargaOutro" type="number" min="0.01" step="0.01" placeholder="0,00" hidden>
+      <div class="prepago-box" id="wrapCargaInicial" hidden>
+        <span class="lbl">💳 Carga inicial do Pré-pago (opcional)</span>
+        <input type="hidden" id="cargaInicial" value="0">
+        <div class="prepago-pills" id="prepagoPills">
+          <button type="button" class="prepago-pill ativo" data-val="0">Sem carga (R$ 0)</button>
+          <button type="button" class="prepago-pill" data-val="10">R$ 10</button>
+          <button type="button" class="prepago-pill" data-val="20">R$ 20</button>
+          <button type="button" class="prepago-pill" data-val="30">R$ 30</button>
+          <button type="button" class="prepago-pill" data-val="50">R$ 50</button>
+          <button type="button" class="prepago-pill" data-val="100">R$ 100</button>
+          <button type="button" class="prepago-pill" data-val="outro">✏️ Outro valor</button>
+        </div>
+        <div class="prepago-outro-wrap" id="wrapCargaOutro" hidden>
+          <label for="cargaOutro" class="lbl" style="color:var(--tx);">Informe o valor da carga (R$)<span class="req">*</span></label>
+          <input id="cargaOutro" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex.: 25,00">
+        </div>
       </div>
       <div class="form-actions" style="grid-column: 1 / -1; justify-content: flex-start; margin-top: 2px;">
         <button type="submit" id="btnCriarConta" class="btn-primario">➕ Criar conta</button>
@@ -887,7 +929,7 @@
 
   </main>
   <footer class="app-footer">
-    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v26</b> (08/12/2026 · <code>cantina-retiro-pwa-v26-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
+    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v27</b> (08/12/2026 · <code>cantina-retiro-pwa-v27-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <code>https://cantina-retiro.ibct.org.br/</code></div>
   </footer>
 
@@ -1855,49 +1897,43 @@
       alert(`Lançado na comanda de ${pessoa.nome}:\n${resumoItens.join(", ")}\nTotal: ${moeda(totalGeral)}`);
     });
 
-    function atualizarVisibilidadeCarga() {
-      const modo = document.getElementById("modoConta").value;
-      const wrapCarga = document.getElementById("wrapCargaInicial");
+    function selecionarCargaPrepago(val) {
       const selCarga = document.getElementById("cargaInicial");
       const wrapOutro = document.getElementById("wrapCargaOutro");
       const inpOutro = document.getElementById("cargaOutro");
-      if (modo === "pre-pago") {
-        wrapCarga.hidden = false;
-        const ehOutro = selCarga.value === "outro";
-        wrapOutro.hidden = !ehOutro;
-        inpOutro.hidden = !ehOutro;
-        inpOutro.required = ehOutro;
+      const v = String(val ?? "0");
+      selCarga.value = v;
+      document.querySelectorAll("#prepagoPills .prepago-pill").forEach(btn => {
+        btn.classList.toggle("ativo", btn.dataset.val === v);
+      });
+      if (v === "outro") {
+        wrapOutro.hidden = false;
+        inpOutro.required = true;
+        setTimeout(() => inpOutro.focus(), 30);
       } else {
-        wrapCarga.hidden = true;
-        selCarga.value = "0";
         wrapOutro.hidden = true;
-        inpOutro.hidden = true;
         inpOutro.required = false;
         inpOutro.value = "";
       }
     }
 
+    function atualizarVisibilidadeCarga() {
+      const modo = document.getElementById("modoConta").value;
+      const wrapCarga = document.getElementById("wrapCargaInicial");
+      if (modo === "pre-pago") {
+        wrapCarga.hidden = false;
+      } else {
+        wrapCarga.hidden = true;
+        selecionarCargaPrepago("0");
+      }
+    }
+
     document.getElementById("modoConta").addEventListener("change", atualizarVisibilidadeCarga);
 
-    document.getElementById("cargaInicial").addEventListener("change", e => {
-      const val = e.target.value;
-      const wrapOutro = document.getElementById("wrapCargaOutro");
-      const inpOutro = document.getElementById("cargaOutro");
-      if (val === "outro") {
-        wrapOutro.hidden = false;
-        inpOutro.hidden = false;
-        inpOutro.required = true;
-        inpOutro.focus();
-      } else {
-        wrapOutro.hidden = true;
-        inpOutro.hidden = true;
-        inpOutro.required = false;
-        inpOutro.value = "";
-      }
-      if (val !== "0") {
-        document.getElementById("modoConta").value = "pre-pago";
-        document.getElementById("wrapCargaInicial").hidden = false;
-      }
+    document.getElementById("prepagoPills").addEventListener("click", e => {
+      const btn = e.target.closest(".prepago-pill");
+      if (!btn) return;
+      selecionarCargaPrepago(btn.dataset.val);
     });
 
     document.getElementById("formConta").addEventListener("submit", e => {
@@ -1917,11 +1953,19 @@
         return;
       }
       const selCarga = document.getElementById("cargaInicial").value;
-      const carga = modo === "pre-pago"
-        ? (selCarga === "outro"
-            ? (parseFloat(document.getElementById("cargaOutro").value) || 0)
-            : (parseFloat(selCarga) || 0))
-        : 0;
+      let carga = 0;
+      if (modo === "pre-pago") {
+        if (selCarga === "outro") {
+          carga = parseFloat(document.getElementById("cargaOutro").value) || 0;
+          if (carga <= 0) {
+            alert("Informe um valor maior que zero para a carga pré-paga ou selecione 'Sem carga (R$ 0)'.");
+            document.getElementById("cargaOutro").focus();
+            return;
+          }
+        } else {
+          carga = parseFloat(selCarga) || 0;
+        }
+      }
 
       const conta = { id: novoId("C"), nome, whatsapp, modo };
       estado.contas.push(conta);
