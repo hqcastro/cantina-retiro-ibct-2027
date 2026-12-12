@@ -972,7 +972,7 @@
 
   </main>
   <footer class="app-footer">
-    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v29</b> (11/12/2026 · <code>cantina-retiro-pwa-v29-2026-12-11</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
+    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v30</b> (11/12/2026 · <code>cantina-retiro-pwa-v30-2026-12-11</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <code>https://cantina-retiro.ibct.org.br/</code></div>
   </footer>
 
@@ -2549,5 +2549,90 @@
       mudarAbaCantina(cantinaAbaAtiva);
     })();
   </script>
+
+<style id="pwa-inst-css">
+#pwaInstBar{display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px auto 4px;max-width:min(96vw,1720px);padding:10px 14px;border-radius:12px;border:1px solid #d97706;border-left:5px solid #b45309;background:linear-gradient(90deg,#fffbeb,#fef3c7);color:#78350f;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+#pwaInstBar .pi-txt{display:flex;align-items:center;gap:10px;flex:1 1 240px;min-width:0}
+#pwaInstBar .pi-ico{font-size:20px;line-height:1;flex:none}
+#pwaInstBar .pi-title{font-weight:700;font-size:13.5px;color:#451a03}
+#pwaInstBar .pi-sub{font-size:12px;color:#78350f;margin-top:1px}
+#pwaInstBar .pi-act{display:flex;align-items:center;gap:8px;flex:none}
+#pwaInstBtn{background:#8E2009;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+#pwaInstBtn:hover{background:#6A1609}
+#pwaInstClose{background:transparent;color:#78350f;border:1px solid rgba(120,53,15,.3);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+@media print{#pwaInstBar{display:none!important}}
+</style>
+<div id="pwaInstBar" role="region" aria-label="Instalar aplicativo">
+  <div class="pi-txt">
+    <span class="pi-ico">📲</span>
+    <div>
+      <div class="pi-title" id="pwaInstTitle">Instalar Cantina Retiro no celular</div>
+      <div class="pi-sub" id="pwaInstSub">Adicione à tela inicial para abrir rápido e funcionar mesmo com internet instável.</div>
+    </div>
+  </div>
+  <div class="pi-act">
+    <button type="button" id="pwaInstBtn" hidden>Instalar agora</button>
+    <button type="button" id="pwaInstClose" title="Ocultar aviso">Agora não</button>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY="pwa_inst_hide_cantina_retiro27";
+  var isStandalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  if(isStandalone)return;
+  
+  try{if(localStorage.getItem(KEY)==="1")return;}catch(_){}
+  var bar=document.getElementById("pwaInstBar");
+  var btn=document.getElementById("pwaInstBtn");
+  var sub=document.getElementById("pwaInstSub");
+  var cls=document.getElementById("pwaInstClose");
+  if(!bar)return;
+  var hdr=document.querySelector("header");
+  if(hdr&&hdr.parentNode)hdr.insertAdjacentElement("afterend",bar);
+  var deferred=null;
+  var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  function showBar(mode){
+    
+    if(mode==="prompt"&&deferred){
+      btn.hidden=false;
+      sub.textContent="Toque em Instalar agora para fixar o aplicativo na tela inicial (funciona offline).";
+    }else if(isIOS){
+      btn.hidden=true;
+      sub.innerHTML="No iPhone/iPad (Safari): toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.";
+    }else{
+      btn.hidden=true;
+      sub.innerHTML="Para instalar: abra o menu do navegador (<b>⋮</b>) e toque em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.";
+    }
+    bar.style.display="flex";
+  }
+  window.addEventListener("beforeinstallprompt",function(e){
+    e.preventDefault();
+    deferred=e;
+    showBar("prompt");
+  });
+  window.addEventListener("appinstalled",function(){
+    bar.style.display="none";
+    deferred=null;
+  });
+  btn.addEventListener("click",async function(){
+    if(!deferred)return;
+    try{
+      deferred.prompt();
+      var r=await deferred.userChoice;
+      if(r&&r.outcome==="accepted")bar.style.display="none";
+      deferred=null;
+    }catch(_){}
+  });
+  cls.addEventListener("click",function(){
+    bar.style.display="none";
+    try{localStorage.setItem(KEY,"1");}catch(_){}
+  });
+  setTimeout(function(){
+    if(!deferred&&bar.style.display==="none")return;
+    if(!deferred)showBar(isIOS?"ios":"manual");
+  },1500);
+})();
+</script>
+
 </body>
 </html>
