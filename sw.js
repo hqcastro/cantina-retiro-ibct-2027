@@ -1,9 +1,10 @@
-const CACHE_NAME = "cantina-retiro-v28-2026-12-09";
+const CACHE_NAME = "cantina-retiro-v29-2026-12-11";
 const ARQUIVOS_LOCAIS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon.svg",
+  "./icon-192.png",
   "./guia_treinamento_cantina_retiro_2027.pdf"
 ];
 const BIBLIOTECAS_EXTERNAS = [
