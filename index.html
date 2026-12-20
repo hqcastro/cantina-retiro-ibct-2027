@@ -733,6 +733,71 @@
       .sync-bar .linha { width: 100%; }
       .sync-bar .linha button { flex: 1; }
     }
+  
+    /* === v34/v5: Importação seletiva, leitor USB/QR com status e consolidação de pulseira === */
+    .leitor-status {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--bd);
+      background: var(--sf2);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .leitor-status.ok { border-color: var(--ok); background: rgba(29,122,70,.08); color: var(--ok); }
+    .leitor-status.warn { border-color: var(--wn, #b45309); background: rgba(217,119,6,.08); color: var(--tx); }
+    .leitor-status.err { border-color: var(--er, #b91c1c); background: rgba(180,35,24,.08); color: var(--er, #b91c1c); }
+    .imp-modal-ov {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(15, 23, 42, .62);
+      display: flex; align-items: center; justify-content: center;
+      padding: 14px;
+    }
+    .imp-modal-ov[hidden] { display: none !important; }
+    .imp-modal-card {
+      width: 100%; max-width: 780px; max-height: 90vh;
+      background: var(--sf, #fff); color: var(--tx, #111);
+      border: 1px solid var(--bd, #cbd5e1); border-radius: 14px;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,.28);
+    }
+    .imp-modal-hdr {
+      padding: 14px 16px; border-bottom: 1px solid var(--bd, #cbd5e1);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .imp-modal-body { padding: 12px 16px; overflow-y: auto; flex: 1; }
+    .imp-modal-ftr {
+      padding: 12px 16px; border-top: 1px solid var(--bd, #cbd5e1);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--sf2, #f8fafc);
+    }
+    .imp-fam-blk {
+      border: 1px solid var(--bd, #cbd5e1); border-radius: 10px;
+      padding: 8px 10px; margin-bottom: 8px; background: var(--sf, #fff);
+    }
+    .imp-fam-hdr {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12.5px; font-weight: 700; padding-bottom: 6px; margin-bottom: 6px;
+      border-bottom: 1px dashed var(--bd, #cbd5e1);
+    }
+    .imp-mem-lbl {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding: 4px 2px; font-size: 13px; cursor: pointer;
+    }
+    .imp-mem-lbl input[type="checkbox"] { width: 16px; height: 16px; flex: none; margin: 0; accent-color: var(--ac); }
+    .imp-tag {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      border: 1px solid var(--bd, #cbd5e1); background: var(--sf2, #f1f5f9);
+    }
+    .imp-tag.novo { color: #1d7a46; border-color: #1d7a46; background: rgba(29,122,70,.08); }
+    .imp-tag.vinc { color: #b45309; border-color: #d97706; background: rgba(217,119,6,.10); }
+    .imp-tag.ok { color: var(--mu, #64748b); }
+    .badge-pulseira {
+      display: inline-block; margin-top: 3px; font-size: 11px; font-weight: 700;
+      padding: 2px 7px; border-radius: 6px;
+      background: rgba(29,122,70,.10); color: #1d7a46; border: 1px solid rgba(29,122,70,.3);
+    }
+
   </style>
 </head>
 <body>
@@ -812,6 +877,7 @@
         <label for="pessoaComandaRapida"><strong>Comanda:</strong></label>
         <select id="pessoaComandaRapida" style="flex:1;min-width:160px;"></select>
         <button id="btnLer" type="button" class="btn-sec">📷 Ler QR Code</button>
+        <input id="buscaComandaCodigo" type="text" autocomplete="off" placeholder="🔎 Leitor USB / código ou nome + Enter" style="flex:1;min-width:190px;">
       </div>
       <div class="linha">
         <span id="resumoSelecao" style="font-weight:800;color:var(--ac);">0 itens — R$ 0,00</span>
@@ -819,6 +885,7 @@
         <button id="btnLimparSelecao" type="button" class="btn-sec">Limpar</button>
       </div>
     </div>
+    <div id="leitorStatus" class="leitor-status" hidden></div>
     <div id="leitor" hidden></div>
   </section>
 
@@ -973,7 +1040,7 @@
 
   </main>
   <footer class="app-footer">
-    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v33</b> (14/12/2026 · <code>cantina-retiro-pwa-v33-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
+    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v34</b> (20/12/2026 · <code>cantina-retiro-pwa-v34-2026-12-20</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://cantina-retiro.ibct.org.br/</a></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -1862,7 +1929,7 @@
           <div><strong>${p.nome}</strong></div>
           <div class="pequeno">${conta ? conta.nome : "Sem conta"}</div>
           ${pTel}
-          <div class="id-tag">Pulseira/ID: ${p.id}</div>
+          <div class="id-tag">Cartão/ID: ${p.id}</div>${p.pulseiraUid && p.pulseiraUid !== p.id ? `<div class="badge-pulseira">🔗 Pulseira Oficial: RT27-${p.pulseiraUid}</div>` : ""}
           <div id="qr_${p.id}" style="margin-top:6px;display:flex;justify-content:center;"></div>
           <button type="button" class="btn-transf" onclick="abrirTransferenciaPessoa('${p.id}')">⇄ Transferir conta</button>
           <div id="transf_${p.id}" class="transf-box" hidden>
@@ -2160,37 +2227,165 @@
       }
     });
 
+    function normCodigoQR(s) {
+      return String(s || "").trim().toUpperCase().replace(/^RT27[-:\s]*/i, "");
+    }
+
+    function encontrarPessoaPorCodigo(codigoRaw) {
+      const raw = String(codigoRaw || "").trim();
+      const rawUp = raw.toUpperCase();
+      const limpo = normCodigoQR(raw);
+      if (!raw) return null;
+      return estado.pessoas.find(p => {
+        const pid = String(p.id || "").trim().toUpperCase();
+        const pUid = String(p.pulseiraUid || "").trim().toUpperCase();
+        return pid === rawUp || pid === limpo || (pUid && (pUid === rawUp || pUid === limpo));
+      }) || null;
+    }
+
+    function setLeitorStatus(tipo, htmlMsg) {
+      const box = document.getElementById("leitorStatus");
+      if (!box) return;
+      if (!htmlMsg) { box.hidden = true; box.innerHTML = ""; box.className = "leitor-status"; return; }
+      box.hidden = false;
+      box.className = "leitor-status " + (tipo || "");
+      box.innerHTML = htmlMsg;
+    }
+
+    let _cacheFamiliasRetiro = null;
+    async function buscarFamiliasRetiroSupabase(forcar) {
+      if (_cacheFamiliasRetiro && !forcar) return _cacheFamiliasRetiro;
+      const resp = await fetch(`${RETIRO_SB_URL}/rest/v1/familias?select=id,dados`, {
+        headers: {
+          "apikey": RETIRO_SB_KEY,
+          "Authorization": `Bearer ${RETIRO_SB_KEY}`
+        }
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const rows = await resp.json();
+      if (!Array.isArray(rows)) throw new Error("Resposta inválida");
+      _cacheFamiliasRetiro = rows.map(row => {
+        const d = row.dados || {};
+        const nomeConta = String(d.resp || d.nome || row.id || "").trim();
+        const telFam = String(d.tel || d.telefone || d.whatsapp || "").trim();
+        const rawMembros = Array.isArray(d.membros) ? d.membros : [];
+        const membrosAtivos = rawMembros
+          .filter(m => m && m.nome && !m.excluido && !m.naoParticipa)
+          .map(m => ({
+            uid: String(m.uid || "").trim(),
+            nome: String(m.nome).trim(),
+            whatsapp: String(m.tel || m.telefone || m.whatsapp || telFam || "").trim()
+          }));
+        return {
+          retiroId: row.id,
+          nomeConta,
+          whatsapp: telFam,
+          membros: membrosAtivos.length ? membrosAtivos : [{ uid: "", nome: nomeConta, whatsapp: telFam }]
+        };
+      });
+      return _cacheFamiliasRetiro;
+    }
+
+    async function processarCodigoLido(codigoLido, permitirBuscaNome) {
+      const raw = String(codigoLido || "").trim();
+      if (!raw) return false;
+      const limpo = normCodigoQR(raw);
+      let pessoa = encontrarPessoaPorCodigo(raw);
+
+      if (!pessoa && permitirBuscaNome && raw.length >= 2) {
+        const q = normNome(raw);
+        const matches = estado.pessoas.filter(p => normNome(p.nome).includes(q));
+        if (matches.length === 1) pessoa = matches[0];
+        else if (matches.length > 1) {
+          setLeitorStatus("warn", `🔎 Encontrados <b>${matches.length}</b> participantes para "<b>${raw.replace(/</g,"&lt;")}</b>". Selecione na lista de Comanda ou digite mais letras.`);
+          return false;
+        }
+      }
+
+      if (pessoa) {
+        document.getElementById("pessoaComandaRapida").value = pessoa.id;
+        const conta = estado.contas.find(c => c.id === pessoa.contaId);
+        const tagP = pessoa.pulseiraUid && pessoa.pulseiraUid !== pessoa.id ? ` · Pulseira RT27-${pessoa.pulseiraUid}` : "";
+        setLeitorStatus("ok", `✅ Participante selecionado: <b>${pessoa.nome}</b> (${conta ? conta.nome : "Sem conta"}${tagP})`);
+        const inp = document.getElementById("buscaComandaCodigo");
+        if (inp) inp.value = "";
+        return true;
+      }
+
+      setLeitorStatus("warn", `⏳ Código <code>${raw.replace(/</g,"&lt;")}</code> não está na Cantina. Consultando inscritos aprovados do Retiro…`);
+      try {
+        const registros = await buscarFamiliasRetiroSupabase(true);
+        let achouReg = null, achouMem = null;
+        for (const reg of registros) {
+          const m = reg.membros.find(x => x.uid && normCodigoQR(x.uid) === limpo);
+          if (m) { achouReg = reg; achouMem = m; break; }
+        }
+        if (achouReg && achouMem) {
+          const btnId = "btnImpQuick_" + Date.now();
+          setLeitorStatus("warn",
+            `⚠️ <b>${achouMem.nome}</b> (Família/Resp.: <b>${achouReg.nomeConta}</b> · Pulseira <code>RT27-${achouMem.uid}</code>) está aprovado no Retiro, mas ainda não foi importado para a Cantina.<br>` +
+            `<button type="button" id="${btnId}" class="btn-primario" style="margin-top:6px;padding:6px 12px;font-size:12.5px;">📥 Importar e Selecionar "${achouMem.nome}" agora</button>`
+          );
+          const bq = document.getElementById(btnId);
+          if (bq) bq.addEventListener("click", () => {
+            importarRegistrosRetiro([{ ...achouReg, membros: [achouMem] }], true);
+            const pNova = encontrarPessoaPorCodigo(achouMem.uid);
+            if (pNova) {
+              document.getElementById("pessoaComandaRapida").value = pNova.id;
+              setLeitorStatus("ok", `✅ Importado e selecionado: <b>${pNova.nome}</b> (Pulseira RT27-${achouMem.uid})`);
+            }
+          });
+          return false;
+        }
+        setLeitorStatus("err", `❌ Código <code>${raw.replace(/</g,"&lt;")}</code> não encontrado na Cantina nem nas inscrições aprovadas do Retiro. Verifique se a inscrição ainda está na fila de Moderação.`);
+      } catch (err) {
+        setLeitorStatus("err", `⚠️ Código <code>${raw.replace(/</g,"&lt;")}</code> não está cadastrado na Cantina (sem conexão para consultar o Retiro agora).`);
+      }
+      return false;
+    }
+
+    const inpUsb = document.getElementById("buscaComandaCodigo");
+    if (inpUsb) {
+      inpUsb.addEventListener("keydown", async (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const val = inpUsb.value.trim();
+          if (val) await processarCodigoLido(val, true);
+        }
+      });
+    }
+
     document.getElementById("btnLer").addEventListener("click", async () => {
       const divLeitor = document.getElementById("leitor");
       if (typeof Html5Qrcode === "undefined") {
-        return alert("Leitor QR indisponível no momento. Selecione o participante na lista.");
+        setLeitorStatus("warn", "📷 Câmera indisponível no momento. Use o campo de busca/leitor USB ao lado.");
+        return;
       }
 
       if (!divLeitor.hidden && leitorQR) {
-        await leitorQR.stop();
+        try { await leitorQR.stop(); } catch (_) {}
         divLeitor.hidden = true;
         return;
       }
 
       divLeitor.hidden = false;
+      setLeitorStatus("", "");
       leitorQR = new Html5Qrcode("leitor");
+      let travado = false;
       try {
         await leitorQR.start(
           { facingMode: "environment" },
           { fps: 10, qrbox: 220 },
           async (codigoLido) => {
-            const codigoLimpo = String(codigoLido || "").trim().replace(/^RT27[-:]/i, "");
-            const pessoa = estado.pessoas.find(p => p.id === codigoLido || p.id === codigoLimpo);
-            if (pessoa) {
-              document.getElementById("pessoaComandaRapida").value = pessoa.id;
-              await leitorQR.stop();
-              divLeitor.hidden = true;
-              alert(`Participante selecionado: ${pessoa.nome}`);
-            }
+            if (travado) return;
+            travado = true;
+            try { await leitorQR.stop(); } catch (_) {}
+            divLeitor.hidden = true;
+            await processarCodigoLido(codigoLido, false);
           }
         );
       } catch (err) {
-        alert("Não foi possível acessar a câmera.");
+        setLeitorStatus("err", "Não foi possível acessar a câmera. Verifique a permissão do navegador ou use o campo de leitor USB/busca.");
         divLeitor.hidden = true;
       }
     });
@@ -2277,8 +2472,8 @@
       return String(s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     }
 
-    function importarRegistrosRetiro(registros) {
-      let novasContas = 0, novasPessoas = 0, telsAtualizados = 0;
+    function importarRegistrosRetiro(registros, silencioso) {
+      let novasContas = 0, novasPessoas = 0, pulseirasConsolidadas = 0, telsAtualizados = 0;
 
       registros.forEach(reg => {
         const nomeConta = String(reg.nomeConta || "").trim();
@@ -2286,7 +2481,7 @@
         const telPrincipal = String(reg.whatsapp || "").trim();
         const membros = Array.isArray(reg.membros) && reg.membros.length
           ? reg.membros
-          : [{ nome: nomeConta, whatsapp: telPrincipal }];
+          : [{ uid: "", nome: nomeConta, whatsapp: telPrincipal }];
 
         const primeiroTelMembro = (membros.find(m => normalizarWhatsApp(m.whatsapp)) || {}).whatsapp || "";
         const whatsContaFinal = normalizarWhatsApp(telPrincipal) ? telPrincipal : primeiroTelMembro;
@@ -2318,21 +2513,34 @@
           const nomeP = String(m.nome || "").trim();
           if (!nomeP) return;
           const whatsP = normalizarWhatsApp(m.whatsapp) ? String(m.whatsapp).trim() : whatsContaFinal;
+          const uidOficial = m.uid ? String(m.uid).trim() : "";
 
           let pessoa = estado.pessoas.find(p =>
-            p.contaId === conta.id && normNome(p.nome) === normNome(nomeP)
+            (uidOficial && (normCodigoQR(p.id) === normCodigoQR(uidOficial) || normCodigoQR(p.pulseiraUid) === normCodigoQR(uidOficial))) ||
+            (p.contaId === conta.id && normNome(p.nome) === normNome(nomeP))
           );
           if (!pessoa) {
+            pessoa = estado.pessoas.find(p => normNome(p.nome) === normNome(nomeP));
+          }
+
+          if (!pessoa) {
             estado.pessoas.push({
-              id: m.uid ? String(m.uid) : novoId("P"),
+              id: uidOficial || novoId("P"),
+              pulseiraUid: uidOficial || "",
               nome: nomeP,
               whatsapp: whatsP,
               contaId: conta.id
             });
             novasPessoas++;
-          } else if (!normalizarWhatsApp(pessoa.whatsapp) && normalizarWhatsApp(whatsP)) {
-            pessoa.whatsapp = whatsP;
-            telsAtualizados++;
+          } else {
+            if (uidOficial && normCodigoQR(pessoa.id) !== normCodigoQR(uidOficial) && normCodigoQR(pessoa.pulseiraUid) !== normCodigoQR(uidOficial)) {
+              pessoa.pulseiraUid = uidOficial;
+              pulseirasConsolidadas++;
+            }
+            if (!normalizarWhatsApp(pessoa.whatsapp) && normalizarWhatsApp(whatsP)) {
+              pessoa.whatsapp = whatsP;
+              telsAtualizados++;
+            }
           }
         });
       });
@@ -2341,51 +2549,134 @@
       estado.pessoas.forEach(p => syncPessoa(p));
       salvar();
       atualizarTela();
-      alert(
-        `Importação concluída!\n` +
-        `• Contas novas: ${novasContas}\n` +
-        `• Participantes novos: ${novasPessoas}\n` +
-        `• Telefones WhatsApp atualizados: ${telsAtualizados}`
-      );
+      if (!silencioso) {
+        alert(
+          `Importação concluída!\n` +
+          `• Contas novas: ${novasContas}\n` +
+          `• Participantes novos: ${novasPessoas}\n` +
+          `• Pulseiras oficiais consolidadas (manual + Retiro): ${pulseirasConsolidadas}\n` +
+          `• Telefones WhatsApp atualizados: ${telsAtualizados}`
+        );
+      }
     }
+
+    let _impModalRegs = [];
+    let _impSelKeys = new Set();
+
+    function statusMembroCantina(reg, m) {
+      const uidOficial = m.uid ? String(m.uid).trim() : "";
+      const pExist = estado.pessoas.find(p =>
+        (uidOficial && (normCodigoQR(p.id) === normCodigoQR(uidOficial) || normCodigoQR(p.pulseiraUid) === normCodigoQR(uidOficial))) ||
+        normNome(p.nome) === normNome(m.nome)
+      );
+      if (!pExist) return { tipo: "novo", texto: "🆕 Novo" };
+      if (uidOficial && normCodigoQR(pExist.id) !== normCodigoQR(uidOficial) && normCodigoQR(pExist.pulseiraUid) !== normCodigoQR(uidOficial)) {
+        return { tipo: "vinc", texto: "🔗 Vincular pulseira oficial (" + uidOficial + ")" };
+      }
+      return { tipo: "ok", texto: "✅ Já na Cantina" };
+    }
+
+    function renderModalImportar() {
+      const cont = document.getElementById("impListaContainer");
+      if (!cont) return;
+      const q = normNome(document.getElementById("impBuscaInput")?.value || "");
+      const filtro = document.getElementById("impFiltroStatus")?.value || "todos";
+      let totalMembros = 0;
+      let html = "";
+
+      _impModalRegs.forEach((reg, ri) => {
+        const memsFiltrados = [];
+        reg.membros.forEach((m, mi) => {
+          totalMembros++;
+          const st = statusMembroCantina(reg, m);
+          if (filtro === "pendentes" && st.tipo === "ok") return;
+          if (filtro === "sincronizados" && st.tipo !== "ok") return;
+          if (q) {
+            const hay = normNome(`${reg.retiroId} ${reg.nomeConta} ${m.nome} ${m.uid}`);
+            if (!hay.includes(q)) return;
+          }
+          memsFiltrados.push({ m, mi, st, key: `${ri}:${mi}` });
+        });
+        if (!memsFiltrados.length) return;
+        html += `<div class="imp-fam-blk"><div class="imp-fam-hdr"><span>${reg.nomeConta} <span class="pequeno">(${reg.retiroId})</span></span><span class="pequeno">${reg.whatsapp || "sem WhatsApp"}</span></div>`;
+        memsFiltrados.forEach(({ m, st, key }) => {
+          const chk = _impSelKeys.has(key) ? "checked" : "";
+          html += `<label class="imp-mem-lbl"><input type="checkbox" data-impkey="${key}" ${chk}> <span><b>${m.nome}</b>${m.uid ? ` <code style="font-size:11px;">RT27-${m.uid}</code>` : ""}</span> <span class="imp-tag ${st.tipo}" style="margin-left:auto;">${st.texto}</span></label>`;
+        });
+        html += `</div>`;
+      });
+
+      cont.innerHTML = html || `<div class="pequeno" style="padding:16px;text-align:center;">Nenhum participante encontrado neste filtro.</div>`;
+      document.getElementById("impTotalNum").textContent = String(totalMembros);
+      document.getElementById("impSelNum").textContent = String(_impSelKeys.size);
+      document.getElementById("impContagemSel").textContent = `${_impSelKeys.size} selecionado(s)`;
+      document.getElementById("btnImpSelecionados").disabled = _impSelKeys.size === 0;
+    }
+
+    document.getElementById("impListaContainer")?.addEventListener("change", (e) => {
+      const t = e.target;
+      if (t && t.dataset && t.dataset.impkey) {
+        if (t.checked) _impSelKeys.add(t.dataset.impkey);
+        else _impSelKeys.delete(t.dataset.impkey);
+        document.getElementById("impSelNum").textContent = String(_impSelKeys.size);
+        document.getElementById("impContagemSel").textContent = `${_impSelKeys.size} selecionado(s)`;
+        document.getElementById("btnImpSelecionados").disabled = _impSelKeys.size === 0;
+      }
+    });
+    document.getElementById("impBuscaInput")?.addEventListener("input", renderModalImportar);
+    document.getElementById("impFiltroStatus")?.addEventListener("change", renderModalImportar);
+    document.getElementById("btnImpMarcarVisiveis")?.addEventListener("click", () => {
+      document.querySelectorAll('#impListaContainer input[type="checkbox"][data-impkey]').forEach(cb => {
+        cb.checked = true;
+        _impSelKeys.add(cb.dataset.impkey);
+      });
+      renderModalImportar();
+    });
+    document.getElementById("btnImpDesmarcar")?.addEventListener("click", () => {
+      _impSelKeys.clear();
+      renderModalImportar();
+    });
+    const fecharImpModal = () => { document.getElementById("modalImportarRetiro").hidden = true; };
+    document.getElementById("btnFecharModalImp")?.addEventListener("click", fecharImpModal);
+    document.getElementById("btnImpCancelar")?.addEventListener("click", fecharImpModal);
+
+    document.getElementById("btnImpTodos")?.addEventListener("click", () => {
+      fecharImpModal();
+      importarRegistrosRetiro(_impModalRegs, false);
+    });
+    document.getElementById("btnImpSelecionados")?.addEventListener("click", () => {
+      const selecionados = [];
+      _impModalRegs.forEach((reg, ri) => {
+        const mems = reg.membros.filter((m, mi) => _impSelKeys.has(`${ri}:${mi}`));
+        if (mems.length) selecionados.push({ ...reg, membros: mems });
+      });
+      if (!selecionados.length) return alert("Selecione ao menos um participante.");
+      fecharImpModal();
+      importarRegistrosRetiro(selecionados, false);
+    });
 
     document.getElementById("btnImportarSupabase").addEventListener("click", async () => {
       const btn = document.getElementById("btnImportarSupabase");
       const txtOrig = btn.textContent;
       btn.disabled = true;
-      btn.textContent = "Importando...";
+      btn.textContent = "Carregando...";
       try {
-        const resp = await fetch(`${RETIRO_SB_URL}/rest/v1/familias?select=id,dados`, {
-          headers: {
-            "apikey": RETIRO_SB_KEY,
-            "Authorization": `Bearer ${RETIRO_SB_KEY}`
-          }
-        });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const rows = await resp.json();
-        if (!Array.isArray(rows) || rows.length === 0) {
+        const registros = await buscarFamiliasRetiroSupabase(true);
+        if (!registros.length) {
           return alert("Nenhuma inscrição encontrada no banco do Retiro.");
         }
-        const registros = rows.map(row => {
-          const d = row.dados || {};
-          const nomeConta = String(d.resp || d.nome || row.id || "").trim();
-          const telFam = String(d.tel || d.telefone || d.whatsapp || "").trim();
-          const rawMembros = Array.isArray(d.membros) ? d.membros : [];
-          const membrosAtivos = rawMembros
-            .filter(m => m && m.nome && !m.excluido && !m.naoParticipa)
-            .map(m => ({
-              uid: m.uid || "",
-              nome: String(m.nome).trim(),
-              whatsapp: String(m.tel || m.telefone || m.whatsapp || telFam || "").trim()
-            }));
-          return {
-            retiroId: row.id,
-            nomeConta,
-            whatsapp: telFam,
-            membros: membrosAtivos.length ? membrosAtivos : [{ nome: nomeConta, whatsapp: telFam }]
-          };
+        _impModalRegs = registros;
+        _impSelKeys = new Set();
+        registros.forEach((reg, ri) => {
+          reg.membros.forEach((m, mi) => {
+            const st = statusMembroCantina(reg, m);
+            if (st.tipo !== "ok") _impSelKeys.add(`${ri}:${mi}`);
+          });
         });
-        importarRegistrosRetiro(registros);
+        document.getElementById("impBuscaInput").value = "";
+        document.getElementById("impFiltroStatus").value = "todos";
+        renderModalImportar();
+        document.getElementById("modalImportarRetiro").hidden = false;
       } catch (err) {
         alert("Não foi possível conectar ao Supabase do Retiro agora. Você pode usar 'Importar CSV do Retiro'. (" + (err.message || err) + ")");
       } finally {
@@ -2635,6 +2926,42 @@
   },1500);
 })();
 </script>
+
+
+  <div id="modalImportarRetiro" class="imp-modal-ov" hidden>
+    <div class="imp-modal-card" role="dialog" aria-modal="true" aria-labelledby="impModalTitle">
+      <div class="imp-modal-hdr">
+        <div>
+          <strong id="impModalTitle" style="font-size:15.5px;">☁️ Importar Inscritos do Retiro 2027</strong>
+          <div class="pequeno" id="impModalSub">Escolha importar todos ou selecione apenas os participantes desejados.</div>
+        </div>
+        <button type="button" id="btnFecharModalImp" class="btn-mini">✕ Fechar</button>
+      </div>
+      <div class="imp-modal-body">
+        <div class="linha" style="flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <input id="impBuscaInput" placeholder="🔎 Buscar por nome, responsável ou ID (FAM/IND)..." style="flex:1;min-width:210px;">
+          <select id="impFiltroStatus" style="min-width:170px;">
+            <option value="todos">Todos os inscritos</option>
+            <option value="pendentes">Novos ou p/ vincular pulseira</option>
+            <option value="sincronizados">Já sincronizados</option>
+          </select>
+        </div>
+        <div class="linha" style="flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          <button type="button" id="btnImpMarcarVisiveis" class="btn-mini">☑️ Marcar visíveis</button>
+          <button type="button" id="btnImpDesmarcar" class="btn-mini">☐ Desmarcar todos</button>
+          <span class="pequeno" id="impContagemSel" style="margin-left:auto;font-weight:700;">0 selecionado(s)</span>
+        </div>
+        <div id="impListaContainer"></div>
+      </div>
+      <div class="imp-modal-ftr">
+        <button type="button" id="btnImpCancelar" class="btn-sec">Cancelar</button>
+        <div class="linha" style="flex-wrap:wrap;gap:8px;">
+          <button type="button" id="btnImpTodos" class="btn-sec">☁️ Importar todos (<span id="impTotalNum">0</span>)</button>
+          <button type="button" id="btnImpSelecionados" class="btn-primario">✅ Importar selecionados (<span id="impSelNum">0</span>)</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
 </body>
 </html>
