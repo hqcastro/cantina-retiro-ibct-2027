@@ -798,6 +798,49 @@
       background: rgba(29,122,70,.10); color: #1d7a46; border: 1px solid rgba(29,122,70,.3);
     }
 
+  
+    /* v35/v6: Gerenciar Contas & Painel 2 Mesas (Pagamento Ultimo Dia) */
+    .acc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; margin-top: 10px; }
+    .acc-card { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .acc-card-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .acc-badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+    .acc-badge-manual { background: rgba(217,119,6,.14); color: #b45309; border: 1px solid rgba(217,119,6,.35); }
+    .acc-badge-retiro { background: rgba(23,92,211,.12); color: #175cd3; border: 1px solid rgba(23,92,211,.3); }
+    .acc-edit-box { margin-top: 6px; padding: 10px; background: var(--sf2); border: 1px dashed var(--ac); border-radius: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .acc-edit-box input, .acc-edit-box select { width: 100%; box-sizing: border-box; }
+    .pag-mode-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; padding: 10px 12px; background: var(--sf2); border: 1px solid var(--bd); border-radius: 12px; }
+    .pag-mode-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pag-mode-btn { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--bd); background: var(--sf); color: var(--tx); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .pag-mode-btn.ativo { background: var(--ac); color: #fff; border-color: var(--ac); }
+    .pag-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    .pag-grid.single { grid-template-columns: minmax(0, 1fr); }
+    @media (max-width: 900px) { .pag-grid { grid-template-columns: minmax(0, 1fr); } }
+    .mesa-card { background: var(--sf); border: 1.5px solid var(--bd); border-radius: 14px; padding: 14px; box-shadow: 0 2px 10px rgba(15,23,42,.04); }
+    .mesa-card.mesa1 { border-top: 4px solid #175cd3; }
+    .mesa-card.mesa2 { border-top: 4px solid var(--ok); }
+    .mesa-hdr { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--bd); }
+    .mesa-hdr h3 { margin: 0; font-size: 16px; }
+    .kpi-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+    @media (max-width: 520px) { .kpi-3 { grid-template-columns: minmax(0, 1fr); } }
+    .kpi-box { background: var(--sf2); border: 1px solid var(--bd); border-radius: 10px; padding: 8px 10px; }
+    .kpi-box .kpi-l { font-size: 11px; font-weight: 700; color: var(--mu); text-transform: uppercase; }
+    .kpi-box .kpi-v { font-size: 18px; font-weight: 800; margin-top: 2px; }
+    .kpi-box.deve { background: rgba(180,35,24,.08); border-color: rgba(180,35,24,.35); }
+    .kpi-box.deve .kpi-v { color: #b42318; }
+    .kpi-box.quitado { background: rgba(29,122,70,.09); border-color: rgba(29,122,70,.35); }
+    .kpi-box.quitado .kpi-v { color: #15803d; }
+    .pay-methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px; }
+    @media (max-width: 480px) { .pay-methods { grid-template-columns: minmax(0, 1fr); } }
+    .pay-m-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 12px 8px; border-radius: 12px; border: 2px solid var(--bd); background: var(--sf2); color: var(--tx); font-weight: 700; font-size: 13px; cursor: pointer; text-align: center; }
+    .pay-m-btn.ativo { border-color: var(--ok); background: rgba(29,122,70,.12); color: #15803d; }
+    .troco-box { background: rgba(217,119,6,.08); border: 1px dashed rgba(217,119,6,.45); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    .pag-hist { max-height: 210px; overflow: auto; border: 1px solid var(--bd); border-radius: 10px; padding: 8px; background: var(--sf2); font-size: 12.5px; }
+    .pag-hist-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--bd); }
+    .pag-hist-row:last-child { border-bottom: 0; }
+    .pag-recibo { margin-top: 10px; padding: 12px; border-radius: 12px; background: rgba(29,122,70,.10); border: 2px solid var(--ok); }
+    .pag-caixa-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--bd); font-size: 12px; }
+    .pag-caixa-pill { background: var(--sf2); border: 1px solid var(--bd); border-radius: 8px; padding: 5px 9px; font-weight: 700; }
+
   </style>
 </head>
 <body>
@@ -959,38 +1002,110 @@
     <div id="pessoas"></div>
   </section>
 
+  <section class="tab-sec" data-csec="contas" hidden>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+      <h2 style="margin:0;">3. Contas cadastradas — Editar ou Remover</h2>
+      <div class="linha" style="gap:6px;">
+        <input id="buscaContaGerenciar" type="search" placeholder="🔎 Filtrar conta ou WhatsApp…" style="min-width:210px;">
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="chkSoManuais" style="width:auto;min-width:0;margin:0;"> Só manuais
+        </label>
+      </div>
+    </div>
+    <p class="pequeno" style="margin-top:4px;">Aqui você pode corrigir nome, WhatsApp ou modalidade, ou remover contas cadastradas manualmente (inclusive participantes e lançamentos vinculados, se confirmar).</p>
+    <div id="listaContasGerenciar" class="acc-list"></div>
+  </section>
+
   <section class="tab-sec" data-csec="pagar" hidden>
-    <h2>💰 Registrar pagamento ou recarga</h2>
-    <form id="formPagamento" class="form-grid">
-      <div class="field">
-        <span class="lbl">Conta / Família</span>
-        <select id="contaPagamento" required></select>
+    <div class="pag-mode-bar">
+      <div>
+        <h2 style="margin:0;font-size:17px;">💰 Painel de Pagamento &amp; Baixa do Caixa</h2>
+        <div class="pequeno">Fluxo em 2 mesas para o último dia: <b>Mesa 1</b> confere os valores e <b>Mesa 2</b> recebe na maquininha / PIX / dinheiro e dá baixa.</div>
       </div>
-      <div class="field">
-        <span class="lbl">Valor recebido (R$)</span>
-        <input id="valorPagamento" type="number" min="0.01" step="0.01" placeholder="0,00" required>
+      <div class="pag-mode-pills">
+        <button type="button" class="pag-mode-btn ativo" data-pagmode="ambas" onclick="setModoPagamento('ambas', this)">🔄 Duas Mesas</button>
+        <button type="button" class="pag-mode-btn" data-pagmode="mesa1" onclick="setModoPagamento('mesa1', this)">1️⃣ Só Mesa 1 (Consulta)</button>
+        <button type="button" class="pag-mode-btn" data-pagmode="mesa2" onclick="setModoPagamento('mesa2', this)">2️⃣ Só Mesa 2 (Maquininha/Baixa)</button>
       </div>
-      <div class="field">
-        <span class="lbl">Forma de pagamento</span>
-        <select id="formaPagamento">
-          <option value="PIX">PIX</option>
-          <option value="Dinheiro">Dinheiro</option>
-          <option value="Cartão">Cartão</option>
-        </select>
+    </div>
+
+    <div id="pagGrid" class="pag-grid">
+      <div id="mesa1Card" class="mesa-card mesa1">
+        <div class="mesa-hdr">
+          <h3>1️⃣ Mesa 1 — Consulta de Valores (Pessoa / Família)</h3>
+          <span id="pagFilaBadge" class="acc-badge acc-badge-manual">0 em aberto</span>
+        </div>
+        <div class="linha" style="gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+          <input id="pagBuscaInput" type="search" placeholder="🔎 Nome, família, telefone ou código RT27- + Enter" style="flex:1;min-width:190px;">
+          <button type="button" id="btnPagLerQr" class="btn-sec">📷 Ler QR</button>
+        </div>
+        <div id="pagLeitorQr" hidden style="max-width:340px;margin:0 auto 8px;"></div>
+        <div id="pagLeitorStatus" class="pequeno" style="margin-bottom:8px;display:none;"></div>
+        <div class="linha" style="gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center;">
+          <label for="pagFilaSelect" class="pequeno" style="font-weight:700;">Selecionar conta:</label>
+          <select id="pagFilaSelect" style="flex:1;min-width:180px;"></select>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="chkPagSoAberto" checked style="width:auto;min-width:0;margin:0;"> Só em aberto
+          </label>
+        </div>
+        <div id="mesa1Resumo"></div>
       </div>
-      <div class="form-actions">
-        <button type="button" id="btnPixCantina" class="btn-sec">📱 Gerar QR PIX (,98)</button>
-        <button type="submit" class="btn-primario">✅ Registrar</button>
-      </div>
-    </form>
-    <div id="pixCantinaBox" hidden style="margin-top:12px;padding:14px;border:1px solid var(--bd);border-radius:10px;background:var(--sf2);text-align:center;">
-      <div><strong>PIX PagSeguro — Cantina Retiro 2027</strong></div>
-      <div class="pequeno" style="margin:4px 0;">Chave celular: <strong>(61) 99286-9501</strong> · Inclui <strong>+R$ 0,98</strong> de identificação da Cantina</div>
-      <div id="pixCantinaValor" style="font-size:20px;font-weight:700;color:#15803d;margin:6px 0;"></div>
-      <div id="pixCantinaQr" style="display:inline-block;padding:8px;background:#fff;border-radius:8px;border:1px solid #e5e7eb;"></div>
-      <div class="form-actions" style="justify-content:center;margin-top:10px;">
-        <button type="button" id="btnCopiarPixCantina" class="btn-sucesso">📋 Copiar PIX Copia e Cola</button>
-        <button type="button" id="btnFecharPixCantina" class="btn-sec">✕ Fechar QR</button>
+
+      <div id="mesa2Card" class="mesa-card mesa2">
+        <div class="mesa-hdr">
+          <h3>2️⃣ Mesa 2 — Maquininha, PIX &amp; Baixa do Caixa</h3>
+          <span id="mesa2StatusBadge" class="acc-badge acc-badge-retiro">Pronto</span>
+        </div>
+        <form id="formPagamento">
+          <div class="field" style="margin-bottom:8px;">
+            <span class="lbl">Conta / Família para baixa</span>
+            <select id="contaPagamento" required></select>
+          </div>
+          <div id="mesa2SaldoBanner" style="margin-bottom:10px;"></div>
+          <div class="field" style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+              <span class="lbl" style="margin:0;">Valor recebido (R$)</span>
+              <button type="button" id="btnPreencherSaldo" class="btn-mini">💯 Preencher Saldo Total</button>
+            </div>
+            <input id="valorPagamento" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" style="font-size:20px;font-weight:800;padding:10px;" required>
+          </div>
+
+          <input type="hidden" id="formaPagamento" value="Cartão">
+          <span class="lbl">Forma de pagamento (toque para escolher)</span>
+          <div class="pay-methods" id="payMethodsGrid">
+            <button type="button" class="pay-m-btn ativo" data-forma="Cartão" onclick="selecionarFormaPagamento('Cartão', this)">💳<span>Cartão<br><small style="font-weight:500;">Maquininha</small></span></button>
+            <button type="button" class="pay-m-btn" data-forma="PIX" onclick="selecionarFormaPagamento('PIX', this)">📱<span>PIX (,98)<br><small style="font-weight:500;">PagSeguro</small></span></button>
+            <button type="button" class="pay-m-btn" data-forma="Dinheiro" onclick="selecionarFormaPagamento('Dinheiro', this)">💵<span>Dinheiro<br><small style="font-weight:500;">Com troco</small></span></button>
+          </div>
+
+          <div id="wrapTrocoDinheiro" class="troco-box" hidden>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+              <label style="font-size:12.5px;font-weight:700;">Valor entregue em dinheiro (R$):
+                <input id="valorEntregueDinheiro" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex.: 100,00" style="width:120px;margin-left:6px;">
+              </label>
+              <div id="trocoResultado" style="font-size:16px;font-weight:800;color:#b45309;">Troco: R$ 0,00</div>
+            </div>
+          </div>
+
+          <div id="wrapPixAcao" hidden style="margin-bottom:10px;">
+            <button type="button" id="btnPixCantina" class="btn-sec" style="width:100%;">📱 Gerar QR Code PIX (+R$ 0,98)</button>
+          </div>
+
+          <div id="pixCantinaBox" hidden style="margin:10px 0;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--sf2);text-align:center;">
+            <div><strong>PIX PagSeguro — Cantina Retiro 2027</strong></div>
+            <div class="pequeno" style="margin:4px 0;">Chave celular: <strong>(61) 99286-9501</strong> · Inclui <strong>+R$ 0,98</strong> de identificação da Cantina</div>
+            <div id="pixCantinaValor" style="font-size:18px;font-weight:700;color:#15803d;margin:6px 0;"></div>
+            <div id="pixCantinaQr" style="display:inline-block;padding:8px;background:#fff;border-radius:8px;border:1px solid #e5e7eb;"></div>
+            <div class="form-actions" style="justify-content:center;margin-top:8px;">
+              <button type="button" id="btnCopiarPixCantina" class="btn-sucesso">📋 Copiar PIX Copia e Cola</button>
+              <button type="button" id="btnFecharPixCantina" class="btn-sec">✕ Fechar QR</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primario" style="width:100%;padding:12px;font-size:15.5px;">✅ Confirmar Recebimento e Dar Baixa</button>
+        </form>
+        <div id="pagUltimoRecibo" hidden></div>
+        <div id="pagResumoCaixaTurno" class="pag-caixa-bar"></div>
       </div>
     </div>
   </section>
@@ -1040,7 +1155,7 @@
 
   </main>
   <footer class="app-footer">
-    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v34</b> (20/12/2026 · <code>cantina-retiro-pwa-v34-2026-12-20</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
+    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v35</b> (20/12/2026 · <code>cantina-retiro-pwa-v35-2026-12-20</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://cantina-retiro.ibct.org.br/</a></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -1307,6 +1422,9 @@
               { onConflict: "id" }
             );
             if (error) throw error;
+          } else if (item.tipo === "delete") {
+            const { error } = await sb.from("config").delete().eq("id", item.id);
+            if (error) throw error;
           } else if (item.tipo === "clear_all") {
             const { error } = await sb.from("config").delete().like("id", "cnt-%").neq("id", "cnt-prods");
             if (error) throw error;
@@ -1417,7 +1535,11 @@
 
           // Preservar itens ainda pendentes na fila local
           fila.forEach(item => {
-            if (item.tipo === "upsert" && item.dados) {
+            if (item.tipo === "delete" && item.id) {
+              if (item.id.startsWith("cnt-acc-")) delete contasMap[item.id.slice("cnt-acc-".length)];
+              else if (item.id.startsWith("cnt-per-")) delete pessoasMap[item.id.slice("cnt-per-".length)];
+              else if (item.id.startsWith("cnt-mov-")) delete movsMap[item.id.slice("cnt-mov-".length)];
+            } else if (item.tipo === "upsert" && item.dados) {
               if (item.id === "cnt-prods" && Array.isArray(item.dados.produtos)) prodsRemoto = item.dados.produtos;
               else if (item.id.startsWith("cnt-acc-")) contasMap[item.dados.id] = item.dados;
               else if (item.id.startsWith("cnt-per-")) pessoasMap[item.dados.id] = item.dados;
@@ -1955,6 +2077,8 @@
       });
 
       renderizarFechamentoCaixa();
+      if (typeof renderizarGerenciarContas === 'function') renderizarGerenciarContas();
+      if (typeof renderizarPainelPagamento === 'function') renderizarPainelPagamento(false);
 
       const tbodyContas = document.getElementById("tabelaContas");
       tbodyContas.innerHTML = "";
@@ -2201,9 +2325,26 @@
           syncConta(c);
         }
       }
+      const sit = calcularConta(conta.id);
+      const recDiv = document.getElementById("pagUltimoRecibo");
+      if (recDiv) {
+        recDiv.hidden = false;
+        recDiv.innerHTML = `<div class="pag-recibo">
+          <div style="font-weight:800;color:#15803d;font-size:14.5px;">✅ Baixa registrada com sucesso!</div>
+          <div class="pequeno" style="margin:4px 0;"><b>${conta.nome}</b> · ${moeda(valor)} via <b>${forma}</b> · ${sit.saldo < 0 ? `Saldo restante: <b>${moeda(Math.abs(sit.saldo))}</b>` : "<b>Conta QUITADA!</b>"}</div>
+          <div class="linha" style="gap:6px;margin-top:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-mini" onclick="enviarReciboWhatsApp('${conta.id}', ${valor}, '${forma}')">📲 Enviar Recibo WhatsApp</button>
+            <button type="button" class="btn-mini" style="background:var(--ac);color:#fff;border-color:var(--ac);" onclick="proximoDaFilaPagamento()">⏭️ Próximo da Fila</button>
+          </div>
+        </div>`;
+      }
+      const entDin = document.getElementById("valorEntregueDinheiro");
+      if (entDin) entDin.value = "";
+      const pixBx = document.getElementById("pixCantinaBox");
+      if (pixBx) pixBx.hidden = true;
       salvar();
       atualizarTela();
-      e.target.reset();
+      if (typeof renderizarPainelPagamento === "function") renderizarPainelPagamento(true);
     });
 
     document.getElementById("formProduto").addEventListener("submit", e => {
@@ -2749,6 +2890,389 @@
       carregarDoSupabase();
     });
     window.addEventListener("offline", () => atualizarStatusSync());
+
+
+    // === v35/v6: Gerenciar Contas (Editar / Remover) & Painel 2 Mesas ===
+    let contaEditandoId = null;
+    let pagModoAtual = "ambas";
+    let pagLeitorQR = null;
+    let ultimoReciboPag = null;
+
+    window.abrirEditarConta = function(contaId) {
+      contaEditandoId = (contaEditandoId === contaId) ? null : contaId;
+      renderizarGerenciarContas();
+    };
+
+    window.salvarEdicaoConta = function(contaId) {
+      const conta = estado.contas.find(c => c.id === contaId);
+      if (!conta) return;
+      const nome = (document.getElementById("edit_nome_" + contaId)?.value || "").trim();
+      const whats = (document.getElementById("edit_whats_" + contaId)?.value || "").trim();
+      const modo = document.getElementById("edit_modo_" + contaId)?.value || "fiado";
+      if (!nome) return alert("Informe o nome da conta.");
+      if (whats && whats.replace(/\D/g, "").length < 10) {
+        return alert("WhatsApp inválido. Informe DDD + número ou deixe em branco.");
+      }
+      conta.nome = nome;
+      conta.whatsapp = whats;
+      conta.modo = modo;
+      contaEditandoId = null;
+      syncConta(conta);
+      salvar();
+      atualizarTela();
+    };
+
+    window.removerConta = function(contaId) {
+      const conta = estado.contas.find(c => c.id === contaId);
+      if (!conta) return;
+      const pVinc = estado.pessoas.filter(p => p.contaId === contaId);
+      const mVinc = estado.movimentos.filter(m => m.contaId === contaId);
+      let msg = `Deseja remover a conta "${conta.nome}"?`;
+      if (pVinc.length || mVinc.length) {
+        msg = `ATENÇÃO: A conta "${conta.nome}" possui ${pVinc.length} participante(s) e ${mVinc.length} lançamento(s) no caixa.\n\nRemover esta conta também apagará seus participantes e lançamentos no Supabase para todos os aparelhos.\n\nDeseja continuar?`;
+      }
+      if (!confirm(msg)) return;
+      estado.contas = estado.contas.filter(c => c.id !== contaId);
+      estado.pessoas = estado.pessoas.filter(p => p.contaId !== contaId);
+      estado.movimentos = estado.movimentos.filter(m => m.contaId !== contaId);
+      enfileirarSync({ tipo: "delete", id: "cnt-acc-" + contaId });
+      pVinc.forEach(p => enfileirarSync({ tipo: "delete", id: "cnt-per-" + p.id }));
+      mVinc.forEach(m => enfileirarSync({ tipo: "delete", id: "cnt-mov-" + m.id }));
+      if (contaEditandoId === contaId) contaEditandoId = null;
+      salvar();
+      atualizarTela();
+    };
+
+    function renderizarGerenciarContas() {
+      const wrap = document.getElementById("listaContasGerenciar");
+      if (!wrap) return;
+      const q = normNome(document.getElementById("buscaContaGerenciar")?.value || "");
+      const soMan = !!document.getElementById("chkSoManuais")?.checked;
+      const lista = estado.contas.filter(c => {
+        if (soMan && c.retiroId) return false;
+        if (!q) return true;
+        return normNome(c.nome + " " + (c.whatsapp || "") + " " + (c.retiroId || "")).includes(q);
+      });
+      if (!lista.length) {
+        wrap.innerHTML = `<div class="pequeno" style="grid-column:1/-1;">Nenhuma conta encontrada neste filtro.</div>`;
+        return;
+      }
+      wrap.innerHTML = lista.map(c => {
+        const r = calcularConta(c.id);
+        const nP = estado.pessoas.filter(p => p.contaId === c.id).length;
+        const isManual = !c.retiroId;
+        const emEdicao = contaEditandoId === c.id;
+        return `<div class="acc-card">
+          <div class="acc-card-hdr">
+            <div>
+              <strong>${c.nome}</strong>
+              <div class="pequeno">${c.modo === "pre-pago" ? "Pré-pago" : "Pagar no encerramento"} · ${nP} part.</div>
+              ${c.whatsapp ? `<div class="pequeno">📱 ${c.whatsapp}</div>` : ""}
+            </div>
+            <span class="acc-badge ${isManual ? "acc-badge-manual" : "acc-badge-retiro"}">${isManual ? "Manual" : "Retiro (" + c.retiroId + ")"}</span>
+          </div>
+          <div class="pequeno">Consumido: <b>${moeda(r.consumido)}</b> · Pago: <b>${moeda(r.pago)}</b> · ${r.saldo < 0 ? `<b style="color:#b42318;">Deve ${moeda(Math.abs(r.saldo))}</b>` : `<b style="color:#15803d;">Crédito ${moeda(r.saldo)}</b>`}</div>
+          <div class="linha" style="gap:6px;margin-top:4px;">
+            <button type="button" class="btn-mini" onclick="abrirEditarConta('${c.id}')">✏️ ${emEdicao ? "Fechar" : "Editar"}</button>
+            <button type="button" class="btn-mini" style="color:#b42318;border-color:rgba(180,35,24,.35);" onclick="removerConta('${c.id}')">🗑 Remover</button>
+          </div>
+          ${emEdicao ? `<div class="acc-edit-box">
+            <label class="pequeno"><b>Nome da conta:</b><input id="edit_nome_${c.id}" value="${String(c.nome || "").replace(/"/g, "&quot;")}"></label>
+            <label class="pequeno"><b>WhatsApp:</b><input id="edit_whats_${c.id}" value="${String(c.whatsapp || "").replace(/"/g, "&quot;")}" placeholder="(61) 99999-9999"></label>
+            <label class="pequeno"><b>Modalidade:</b><select id="edit_modo_${c.id}"><option value="fiado" ${c.modo !== "pre-pago" ? "selected" : ""}>Pagar no encerramento</option><option value="pre-pago" ${c.modo === "pre-pago" ? "selected" : ""}>Pré-pago</option></select></label>
+            <div class="linha" style="gap:6px;">
+              <button type="button" class="btn-mini" style="background:var(--ok);color:#fff;border-color:var(--ok);" onclick="salvarEdicaoConta('${c.id}')">💾 Salvar</button>
+              <button type="button" class="btn-mini" onclick="abrirEditarConta('${c.id}')">Cancelar</button>
+            </div>
+          </div>` : ""}
+        </div>`;
+      }).join("");
+    }
+
+    document.getElementById("buscaContaGerenciar")?.addEventListener("input", renderizarGerenciarContas);
+    document.getElementById("chkSoManuais")?.addEventListener("change", renderizarGerenciarContas);
+
+    window.setModoPagamento = function(modo, btn) {
+      pagModoAtual = modo;
+      document.querySelectorAll(".pag-mode-btn").forEach(b => b.classList.remove("ativo"));
+      if (btn) btn.classList.add("ativo");
+      const grid = document.getElementById("pagGrid");
+      const m1 = document.getElementById("mesa1Card");
+      const m2 = document.getElementById("mesa2Card");
+      if (!grid || !m1 || !m2) return;
+      if (modo === "ambas") {
+        m1.hidden = false; m2.hidden = false; grid.classList.remove("single");
+      } else if (modo === "mesa1") {
+        m1.hidden = false; m2.hidden = true; grid.classList.add("single");
+      } else {
+        m1.hidden = true; m2.hidden = false; grid.classList.add("single");
+      }
+    };
+
+    window.selecionarFormaPagamento = function(forma, btn) {
+      const inp = document.getElementById("formaPagamento");
+      if (inp) inp.value = forma;
+      document.querySelectorAll(".pay-m-btn").forEach(b => b.classList.remove("ativo"));
+      if (btn) btn.classList.add("ativo");
+      const wrapTroco = document.getElementById("wrapTrocoDinheiro");
+      const wrapPix = document.getElementById("wrapPixAcao");
+      const pixBox = document.getElementById("pixCantinaBox");
+      if (wrapTroco) wrapTroco.hidden = (forma !== "Dinheiro");
+      if (wrapPix) wrapPix.hidden = (forma !== "PIX");
+      if (pixBox && forma !== "PIX") pixBox.hidden = true;
+      atualizarTrocoDinheiro();
+    };
+
+    function atualizarTrocoDinheiro() {
+      const out = document.getElementById("trocoResultado");
+      if (!out) return;
+      const receber = parseFloat(document.getElementById("valorPagamento")?.value) || 0;
+      const entregue = parseFloat(document.getElementById("valorEntregueDinheiro")?.value) || 0;
+      if (!entregue) { out.textContent = "Troco: R$ 0,00"; out.style.color = "#b45309"; return; }
+      const diff = entregue - receber;
+      if (diff >= 0) {
+        out.textContent = "Troco: " + moeda(diff);
+        out.style.color = "#15803d";
+      } else {
+        out.textContent = "Faltam: " + moeda(Math.abs(diff));
+        out.style.color = "#b42318";
+      }
+    }
+
+    document.getElementById("valorEntregueDinheiro")?.addEventListener("input", atualizarTrocoDinheiro);
+    document.getElementById("valorPagamento")?.addEventListener("input", atualizarTrocoDinheiro);
+
+    window.selecionarContaPagamento = function(contaId, preencherValor) {
+      const selFila = document.getElementById("pagFilaSelect");
+      const selPag = document.getElementById("contaPagamento");
+      if (selFila && [...selFila.options].some(o => o.value === contaId)) selFila.value = contaId;
+      if (selPag && [...selPag.options].some(o => o.value === contaId)) selPag.value = contaId;
+      renderizarPainelPagamento(preencherValor !== false);
+    };
+
+    window.irParaMesa2 = function(contaId) {
+      if (pagModoAtual === "mesa1") {
+        const b2 = document.querySelector('.pag-mode-btn[data-pagmode="mesa2"]');
+        setModoPagamento("mesa2", b2);
+      }
+      selecionarContaPagamento(contaId, true);
+      document.getElementById("mesa2Card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    window.proximoDaFilaPagamento = function() {
+      ultimoReciboPag = null;
+      const rec = document.getElementById("pagUltimoRecibo");
+      if (rec) rec.hidden = true;
+      const aberto = estado.contas.find(c => calcularConta(c.id).saldo < 0);
+      if (aberto) {
+        selecionarContaPagamento(aberto.id, true);
+      } else {
+        renderizarPainelPagamento(false);
+        alert("Todas as contas estão quitadas! 🎉");
+      }
+    };
+
+    window.enviarReciboWhatsApp = function(contaId, valorPago, forma) {
+      const conta = estado.contas.find(c => c.id === contaId);
+      if (!conta) return;
+      let tel = normalizarWhatsApp(conta.whatsapp);
+      if (!tel) {
+        const pw = estado.pessoas.find(p => p.contaId === conta.id && normalizarWhatsApp(p.whatsapp));
+        if (pw) tel = normalizarWhatsApp(pw.whatsapp);
+      }
+      if (!tel) return alert("Esta conta não tem WhatsApp cadastrado.");
+      const r = calcularConta(conta.id);
+      const sit = r.saldo < 0 ? `Saldo restante: ${moeda(Math.abs(r.saldo))}` : (r.saldo > 0 ? `Crédito disponível: ${moeda(r.saldo)}` : "Conta QUITADA ✅");
+      const msg = `Paz do Senhor! Confirmamos o pagamento de *${moeda(valorPago)}* (${forma}) na Cantina do Retiro 2027 para *${conta.nome}*.\nTotal consumido: ${moeda(r.consumido)} | Total pago: ${moeda(r.pago)}\n*${sit}*`;
+      window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    };
+
+    function renderizarPainelPagamento(autoPreencher) {
+      const selFila = document.getElementById("pagFilaSelect");
+      const selPag = document.getElementById("contaPagamento");
+      const badgeFila = document.getElementById("pagFilaBadge");
+      const m1Res = document.getElementById("mesa1Resumo");
+      const m2Ban = document.getElementById("mesa2SaldoBanner");
+      const m2Badge = document.getElementById("mesa2StatusBadge");
+      const caixaBar = document.getElementById("pagResumoCaixaTurno");
+      if (!selFila || !selPag || !m1Res || !m2Ban) return;
+
+      const soAberto = !!document.getElementById("chkPagSoAberto")?.checked;
+      const emAberto = estado.contas.filter(c => calcularConta(c.id).saldo < 0);
+      if (badgeFila) {
+        const totDev = emAberto.reduce((s, c) => s + Math.abs(calcularConta(c.id).saldo), 0);
+        badgeFila.textContent = `${emAberto.length} em aberto (${moeda(totDev)})`;
+      }
+
+      const atualId = selPag.value || selFila.value || (emAberto[0] && emAberto[0].id) || (estado.contas[0] && estado.contas[0].id) || "";
+      const listaFila = soAberto ? emAberto : estado.contas;
+      selFila.innerHTML = "";
+      listaFila.forEach(c => {
+        const r = calcularConta(c.id);
+        const tag = r.saldo < 0 ? ` — Deve ${moeda(Math.abs(r.saldo))}` : (r.saldo > 0 ? ` — Crédito ${moeda(r.saldo)}` : " — Quitado");
+        selFila.add(new Option(c.nome + tag, c.id));
+      });
+      if (atualId && [...selFila.options].some(o => o.value === atualId)) selFila.value = atualId;
+      if (atualId && [...selPag.options].some(o => o.value === atualId)) selPag.value = atualId;
+
+      const contaId = selPag.value || selFila.value || "";
+      const conta = estado.contas.find(c => c.id === contaId);
+
+      if (!conta) {
+        m1Res.innerHTML = `<div class="pequeno">Nenhuma conta selecionada${soAberto ? " em aberto" : ""}.</div>`;
+        m2Ban.innerHTML = `<div class="pequeno">Selecione uma conta acima para receber e dar baixa.</div>`;
+        if (m2Badge) m2Badge.textContent = "Aguardando";
+      } else {
+        const r = calcularConta(conta.id);
+        const deve = r.saldo < 0 ? Math.abs(r.saldo) : 0;
+        const membros = estado.pessoas.filter(p => p.contaId === conta.id);
+        const movs = estado.movimentos.filter(m => m.contaId === conta.id).slice().reverse();
+
+        if (m2Badge) {
+          m2Badge.textContent = deve > 0 ? `A receber ${moeda(deve)}` : "Quitada";
+          m2Badge.className = "acc-badge " + (deve > 0 ? "acc-badge-manual" : "acc-badge-retiro");
+        }
+
+        const partHtml = membros.map(p => {
+          const consP = estado.movimentos.filter(m => m.pessoaId === p.id && m.tipo === "consumo").reduce((s, m) => s + m.valor, 0);
+          return `<span class="pag-caixa-pill">${p.nome}: ${moeda(consP)}</span>`;
+        }).join("");
+
+        m1Res.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-top:6px;">
+            <div>
+              <strong style="font-size:16px;">${conta.nome}</strong>
+              <div class="pequeno">${conta.modo === "pre-pago" ? "Pré-pago" : "Pagar no encerramento"}${conta.whatsapp ? " · 📱 " + conta.whatsapp : ""}</div>
+            </div>
+            <div class="linha" style="gap:6px;">
+              ${deve > 0 ? `<button type="button" class="btn-mini" onclick="cobrarWhatsApp('${conta.id}')">📲 Extrato WhatsApp</button>` : ""}
+              <button type="button" class="btn-mini" style="background:var(--ok);color:#fff;border-color:var(--ok);" onclick="irParaMesa2('${conta.id}')">➡️ Pagar na Mesa 2</button>
+            </div>
+          </div>
+          <div class="kpi-3">
+            <div class="kpi-box"><div class="kpi-l">Consumido</div><div class="kpi-v">${moeda(r.consumido)}</div></div>
+            <div class="kpi-box"><div class="kpi-l">Já Pago / Recarga</div><div class="kpi-v">${moeda(r.pago)}</div></div>
+            <div class="kpi-box ${deve > 0 ? "deve" : "quitado"}"><div class="kpi-l">${deve > 0 ? "Saldo a Pagar" : (r.saldo > 0 ? "Crédito" : "Situação")}</div><div class="kpi-v">${deve > 0 ? moeda(deve) : (r.saldo > 0 ? moeda(r.saldo) : "QUITADO ✅")}</div></div>
+          </div>
+          ${membros.length ? `<div class="pequeno" style="margin-bottom:6px;"><b>Participantes (${membros.length}):</b></div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">${partHtml}</div>` : ""}
+          <div class="pequeno" style="margin-bottom:4px;"><b>Extrato de lançamentos (${movs.length}):</b></div>
+          <div class="pag-hist">
+            ${movs.length ? movs.map(m => `<div class="pag-hist-row"><span>${m.tipo === "pagamento" ? "💰" : "🛒"} <b>${m.referencia}</b> — ${m.descricao} <span class="pequeno">(${m.dataHora})</span></span><b style="color:${m.tipo === "pagamento" ? "#15803d" : "inherit"};white-space:nowrap;">${m.tipo === "pagamento" ? "-" : ""}${moeda(m.valor)}</b></div>`).join("") : '<div class="pequeno">Nenhum consumo ou pagamento lançado ainda.</div>'}
+          </div>`;
+
+        m2Ban.innerHTML = deve > 0
+          ? `<div class="kpi-box deve" style="display:flex;justify-content:space-between;align-items:center;"><div><div class="kpi-l">Saldo em Aberto de ${conta.nome}</div><div class="kpi-v">${moeda(deve)}</div></div><span class="pequeno">Consumido ${moeda(r.consumido)} · Pago ${moeda(r.pago)}</span></div>`
+          : `<div class="kpi-box quitado" style="display:flex;justify-content:space-between;align-items:center;"><div><div class="kpi-l">${conta.nome}</div><div class="kpi-v">${r.saldo > 0 ? "Crédito: " + moeda(r.saldo) : "CONTA QUITADA ✅"}</div></div><span class="pequeno">Pode lançar recarga se desejar</span></div>`;
+
+        const inpVal = document.getElementById("valorPagamento");
+        if (autoPreencher && inpVal) {
+          inpVal.value = deve > 0 ? deve.toFixed(2) : "";
+          atualizarTrocoDinheiro();
+        }
+      }
+
+      if (caixaBar) {
+        const pags = estado.movimentos.filter(m => m.tipo === "pagamento");
+        const soma = f => pags.filter(m => (m.descricao || "").includes(f)).reduce((s, m) => s + m.valor, 0);
+        const totRec = pags.reduce((s, m) => s + m.valor, 0);
+        caixaBar.innerHTML = `
+          <span class="pag-caixa-pill">💳 Cartão: ${moeda(soma("Cartão"))}</span>
+          <span class="pag-caixa-pill">📱 PIX: ${moeda(soma("PIX"))}</span>
+          <span class="pag-caixa-pill">💵 Dinheiro: ${moeda(soma("Dinheiro"))}</span>
+          <span class="pag-caixa-pill" style="border-color:var(--ok);color:#15803d;">✅ Total Recebido: ${moeda(totRec)}</span>`;
+      }
+    }
+
+    document.getElementById("btnPreencherSaldo")?.addEventListener("click", () => {
+      const contaId = document.getElementById("contaPagamento")?.value;
+      if (!contaId) return;
+      const r = calcularConta(contaId);
+      const deve = r.saldo < 0 ? Math.abs(r.saldo) : 0;
+      if (!(deve > 0)) return alert("Esta conta não tem saldo devedor em aberto.");
+      document.getElementById("valorPagamento").value = deve.toFixed(2);
+      atualizarTrocoDinheiro();
+    });
+
+    document.getElementById("pagFilaSelect")?.addEventListener("change", (e) => {
+      selecionarContaPagamento(e.target.value, true);
+    });
+    document.getElementById("contaPagamento")?.addEventListener("change", (e) => {
+      selecionarContaPagamento(e.target.value, true);
+    });
+    document.getElementById("chkPagSoAberto")?.addEventListener("change", () => renderizarPainelPagamento(false));
+
+    function buscarContaPorTermoPagamento(termo) {
+      const raw = String(termo || "").trim();
+      if (!raw) return null;
+      const limpo = raw.replace(/^RT27[-:]/i, "");
+      const q = normNome(raw);
+      const pById = estado.pessoas.find(p => p.id === raw || p.id === limpo);
+      if (pById) return pById.contaId;
+      const pByNome = estado.pessoas.find(p => normNome(p.nome).includes(q));
+      if (pByNome) return pByNome.contaId;
+      const cMatch = estado.contas.find(c => normNome(c.nome).includes(q) || (c.whatsapp || "").includes(raw.replace(/\D/g, "")) || (c.retiroId || "").toLowerCase() === raw.toLowerCase());
+      return cMatch ? cMatch.id : null;
+    }
+
+    document.getElementById("pagBuscaInput")?.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const cid = buscarContaPorTermoPagamento(e.target.value);
+      const st = document.getElementById("pagLeitorStatus");
+      if (cid) {
+        const chk = document.getElementById("chkPagSoAberto");
+        if (chk && calcularConta(cid).saldo >= 0) chk.checked = false;
+        selecionarContaPagamento(cid, true);
+        if (st) { st.style.display = "block"; st.innerHTML = `<span style="color:#15803d;font-weight:700;">✅ Conta carregada na Mesa 1 e Mesa 2.</span>`; }
+      } else if (st) {
+        st.style.display = "block";
+        st.innerHTML = `<span style="color:#b42318;font-weight:700;">⚠️ Nenhuma conta ou participante encontrado para "${e.target.value}".</span>`;
+      }
+    });
+
+    document.getElementById("btnPagLerQr")?.addEventListener("click", async () => {
+      const div = document.getElementById("pagLeitorQr");
+      const st = document.getElementById("pagLeitorStatus");
+      if (typeof Html5Qrcode === "undefined") {
+        if (st) { st.style.display = "block"; st.textContent = "📷 Câmera indisponível neste dispositivo. Use o campo de busca ao lado."; }
+        return;
+      }
+      if (!div.hidden && pagLeitorQR) {
+        try { await pagLeitorQR.stop(); } catch (_) {}
+        div.hidden = true;
+        return;
+      }
+      div.hidden = false;
+      if (st) st.style.display = "none";
+      pagLeitorQR = new Html5Qrcode("pagLeitorQr");
+      let trav = false;
+      try {
+        await pagLeitorQR.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: 220 },
+          async (codigo) => {
+            if (trav) return;
+            trav = true;
+            try { await pagLeitorQR.stop(); } catch (_) {}
+            div.hidden = true;
+            const cid = buscarContaPorTermoPagamento(codigo);
+            if (cid) {
+              const chk = document.getElementById("chkPagSoAberto");
+              if (chk && calcularConta(cid).saldo >= 0) chk.checked = false;
+              selecionarContaPagamento(cid, true);
+              if (st) { st.style.display = "block"; st.innerHTML = `<span style="color:#15803d;font-weight:700;">✅ Pulseira lida! Valores carregados na Mesa 1 e Mesa 2.</span>`; }
+            } else if (st) {
+              st.style.display = "block";
+              st.innerHTML = `<span style="color:#b42318;font-weight:700;">⚠️ Código ${codigo} não encontrado na Cantina.</span>`;
+            }
+          }
+        );
+      } catch (err) {
+        div.hidden = true;
+        if (st) { st.style.display = "block"; st.textContent = "Não foi possível abrir a câmera."; }
+      }
+    });
+
 
     atualizarTela();
     solicitarAutenticacao(false);
