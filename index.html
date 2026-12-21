@@ -1155,7 +1155,7 @@
 
   </main>
   <footer class="app-footer">
-    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v35</b> (20/12/2026 · <code>cantina-retiro-pwa-v35-2026-12-20</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
+    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v36</b> (20/12/2026 · <code>cantina-retiro-pwa-v36-2026-12-20</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://cantina-retiro.ibct.org.br/</a></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -1353,7 +1353,12 @@
     }
 
     function enfileirarSync(op) {
-      const fila = obterFilaSync();
+      let fila = obterFilaSync();
+      if (op.tipo === "delete" && op.id) {
+        fila = fila.filter(x => !(x.tipo === "upsert" && x.id === op.id));
+      } else if (op.tipo === "upsert" && op.id) {
+        fila = fila.filter(x => !(x.tipo === "delete" && x.id === op.id));
+      }
       const idx = fila.findIndex(x => x.tipo === op.tipo && x.id === op.id);
       if (idx >= 0) fila[idx] = op;
       else fila.push(op);
@@ -1406,16 +1411,17 @@
         atualizarStatusSync();
         return;
       }
-      let fila = obterFilaSync();
-      if (fila.length === 0) {
+      if (obterFilaSync().length === 0) {
         atualizarStatusSync();
         return;
       }
       syncEmAndamento = true;
       atualizarStatusSync("Sincronizando...", "sync-wait");
       try {
-        while (fila.length > 0) {
-          const item = fila[0];
+        while (true) {
+          const filaAtual = obterFilaSync();
+          if (filaAtual.length === 0) break;
+          const item = filaAtual[0];
           if (item.tipo === "upsert") {
             const { error } = await sb.from("config").upsert(
               { id: item.id, dados: item.dados, updated_at: new Date().toISOString() },
@@ -1429,8 +1435,11 @@
             const { error } = await sb.from("config").delete().like("id", "cnt-%").neq("id", "cnt-prods");
             if (error) throw error;
           }
-          fila.shift();
-          salvarFilaSync(fila);
+          const filaPos = obterFilaSync();
+          const idxRem = filaPos.findIndex(x => x.tipo === item.tipo && x.id === item.id);
+          if (idxRem >= 0) filaPos.splice(idxRem, 1);
+          else filaPos.shift();
+          salvarFilaSync(filaPos);
         }
       } catch (err) {
         console.warn("Falha na sincronização:", err);
@@ -2049,11 +2058,14 @@
         ).join("");
         card.innerHTML = `
           <div><strong>${p.nome}</strong></div>
-          <div class="pequeno">${conta ? conta.nome : "Sem conta"}</div>
+          <div class="pequeno">${conta ? conta.nome : '<span style="color:#b42318;font-weight:700;">⚠️ Conta removida (sem vínculo)</span>'}</div>
           ${pTel}
           <div class="id-tag">Cartão/ID: ${p.id}</div>${p.pulseiraUid && p.pulseiraUid !== p.id ? `<div class="badge-pulseira">🔗 Pulseira Oficial: RT27-${p.pulseiraUid}</div>` : ""}
           <div id="qr_${p.id}" style="margin-top:6px;display:flex;justify-content:center;"></div>
-          <button type="button" class="btn-transf" onclick="abrirTransferenciaPessoa('${p.id}')">⇄ Transferir conta</button>
+          <div class="linha" style="justify-content:center;gap:6px;margin-top:6px;">
+            <button type="button" class="btn-transf" style="margin-top:0;" onclick="abrirTransferenciaPessoa('${p.id}')">⇄ Transferir conta</button>
+            <button type="button" class="btn-mini" style="color:#b42318;border-color:rgba(180,35,24,.35);" onclick="removerPessoa('${p.id}')">🗑 Remover</button>
+          </div>
           <div id="transf_${p.id}" class="transf-box" hidden>
             <div class="pequeno"><strong>Mover para:</strong></div>
             <select id="sel_transf_${p.id}">${opcoesConta}</select>
@@ -2918,6 +2930,16 @@
       conta.modo = modo;
       contaEditandoId = null;
       syncConta(conta);
+      salvar();
+      atualizarTela();
+    };
+
+    window.removerPessoa = function(pessoaId) {
+      const p = estado.pessoas.find(x => x.id === pessoaId);
+      if (!p) return;
+      if (!confirm(`Remover o participante "${p.nome}" (${p.id}) e seu cartão QR Code do sistema e do Supabase?`)) return;
+      estado.pessoas = estado.pessoas.filter(x => x.id !== pessoaId);
+      enfileirarSync({ tipo: "delete", id: "cnt-per-" + pessoaId });
       salvar();
       atualizarTela();
     };
