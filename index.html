@@ -889,6 +889,7 @@
         <span id="statusOffline" class="pequeno" style="margin-left:8px;"></span>
       </div>
       <div class="linha" style="gap:6px;">
+        <button type="button" id="btnAbrirPromoCantina" class="btn-mini" style="background:rgba(217,119,6,.16);border-color:var(--wn);color:var(--wn);font-weight:700;">📣 Divulgar Promoção</button>
         <button type="button" id="btnSyncAgora" class="btn-mini">Sincronizar agora</button>
         <button type="button" id="btnTrocarOp" class="btn-mini">Trocar operador</button>
       </div>
@@ -1155,9 +1156,9 @@
 
   </main>
   <footer class="app-footer">
-    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v36</b> (20/12/2026 · <code>cantina-retiro-pwa-v36-2026-12-20</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
+    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v37</b> (22/12/2026 · <code>cantina-retiro-pwa-v37-2026-12-22</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://cantina-retiro.ibct.org.br/</a></div>
-    <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
+    <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a><span aria-hidden="true">·</span><a href="https://esportes-retiro.ibct.org.br/" target="_blank" rel="noopener">Esportes &amp; Megafone</a></div>
   </footer>
 
   <div id="modalEditarProduto" class="modal-edit-prod" hidden>
@@ -1178,6 +1179,36 @@
           <button type="submit" class="btn-primario">💾 Salvar alterações</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <div id="modalPromoCantina" class="modal-edit-prod" hidden>
+    <div class="modal-edit-box" style="max-width:520px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <h3 style="margin:0;">📣 Divulgar Promoção da Cantina</h3>
+        <button type="button" class="btn-mini" onclick="fecharModalPromoCantina()">✕ Fechar</button>
+      </div>
+      <div class="pequeno" style="margin-bottom:10px;line-height:1.4;">
+        Envie uma <b>Chamada ao Vivo</b> para os celulares dos participantes (integrada ao Megafone Digital) ou copie o texto pronto para a Comunidade / Grupos do WhatsApp.
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="promoProdSel" class="lbl">Puxar item do cardápio (opcional)</label>
+        <select id="promoProdSel"></select>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="promoTitulo" class="lbl">Título do aviso<span class="req">*</span></label>
+        <input id="promoTitulo" type="text" value="🍿 Promoção da Cantina!" required>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="promoTexto" class="lbl">Mensagem da promoção<span class="req">*</span></label>
+        <textarea id="promoTexto" rows="4" style="width:100%;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);resize:vertical;"></textarea>
+      </div>
+      <div id="promoStatusMsg" class="pequeno" style="margin-bottom:8px;font-weight:600;"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+        <button type="button" id="btnEnviarPromoLive" class="btn-primario" style="flex:1 1 200px;">📡 Enviar Chamada ao Vivo</button>
+        <button type="button" id="btnCopiarPromoWa" class="btn-sec">📋 Copiar p/ WhatsApp</button>
+        <a href="https://esportes-retiro.ibct.org.br/" target="_blank" rel="noopener" class="btn-sec" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 12px;border-radius:8px;border:1px solid var(--bd);font-size:13px;font-weight:600;color:var(--tx);">📣 Abrir Megafone</a>
+      </div>
     </div>
   </div>
 
@@ -3298,6 +3329,111 @@
 
     atualizarTela();
     solicitarAutenticacao(false);
+
+    const PROMO_TPL_PADRAO = "🍿 *PROMOÇÃO DA CANTINA — RETIRO CRÊ SER 2027!* Passando para avisar que tem promoção especial agora no *Espaço da Cantina*: [descreva o item e valor aqui]. Aproveite e peça pelo App da Cantina ou direto no balcão! 😋🥤";
+    function fecharModalPromoCantina() {
+      const m = document.getElementById("modalPromoCantina");
+      if (m) m.hidden = true;
+    }
+    function abrirModalPromoCantina() {
+      const m = document.getElementById("modalPromoCantina");
+      const sel = document.getElementById("promoProdSel");
+      const tit = document.getElementById("promoTitulo");
+      const txt = document.getElementById("promoTexto");
+      const st = document.getElementById("promoStatusMsg");
+      if (!m) return;
+      if (sel) {
+        const prods = Array.isArray(estado.produtos) ? estado.produtos : [];
+        sel.innerHTML = `<option value="">— Texto padrão da promoção —</option>` +
+          prods.map(p => `<option value="${esc(p.id)}">${esc(p.nome)} (${fmt(p.preco)})</option>`).join("");
+      }
+      if (tit && !tit.value.trim()) tit.value = "🍿 Promoção da Cantina!";
+      if (txt && !txt.value.trim()) txt.value = PROMO_TPL_PADRAO;
+      if (st) { st.textContent = ""; st.style.color = ""; }
+      m.hidden = false;
+      if (txt) txt.focus();
+    }
+    (function initPromoCantina() {
+      const btnOpen = document.getElementById("btnAbrirPromoCantina");
+      const sel = document.getElementById("promoProdSel");
+      const txt = document.getElementById("promoTexto");
+      const tit = document.getElementById("promoTitulo");
+      const st = document.getElementById("promoStatusMsg");
+      const btnLive = document.getElementById("btnEnviarPromoLive");
+      const btnWa = document.getElementById("btnCopiarPromoWa");
+      const modal = document.getElementById("modalPromoCantina");
+      if (btnOpen) btnOpen.addEventListener("click", abrirModalPromoCantina);
+      if (modal) modal.addEventListener("click", e => { if (e.target === modal) fecharModalPromoCantina(); });
+      if (sel && txt) {
+        sel.addEventListener("change", () => {
+          const p = (estado.produtos || []).find(x => x.id === sel.value);
+          if (!p) { txt.value = PROMO_TPL_PADRAO; return; }
+          txt.value = `🍿 *PROMOÇÃO DA CANTINA — RETIRO CRÊ SER 2027!* Acabou de sair *${p.nome}* por *${fmt(p.preco)}* no *Espaço da Cantina*! Venha aproveitar! 😋🥤`;
+        });
+      }
+      if (btnWa) {
+        btnWa.addEventListener("click", async () => {
+          const msg = (txt?.value || "").trim();
+          if (!msg) return alert("Digite a mensagem da promoção.");
+          try {
+            await navigator.clipboard.writeText(msg);
+            if (st) { st.style.color = "var(--ok)"; st.textContent = "✅ Mensagem copiada! Cole na Comunidade ou Grupo do WhatsApp."; }
+          } catch (_) {
+            alert("Não foi possível copiar automaticamente. Selecione o texto e copie.");
+          }
+        });
+      }
+      if (btnLive) {
+        btnLive.addEventListener("click", async () => {
+          const title = (tit?.value || "").trim() || "🍿 Promoção da Cantina!";
+          const rawMsg = (txt?.value || "").trim();
+          if (!rawMsg) return alert("Digite a mensagem da promoção.");
+          if (!navigator.onLine) {
+            if (st) { st.style.color = "var(--er)"; st.textContent = "⚠️ Sem internet no momento para enviar ao vivo. Use 'Copiar p/ WhatsApp' quando tiver sinal."; }
+            return;
+          }
+          const sb = getSupabase();
+          if (!sb) {
+            if (st) { st.style.color = "var(--er)"; st.textContent = "⚠️ Conexão com Supabase indisponível."; }
+            return;
+          }
+          btnLive.disabled = true;
+          if (st) { st.style.color = "var(--mu)"; st.textContent = "⏳ Enviando Chamada ao Vivo para os celulares..."; }
+          try {
+            const msgClean = rawMsg.replace(/\*/g, "");
+            const alertObj = {
+              id: "live_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+              title,
+              msg: msgClean,
+              chime: true,
+              target: { age: "all", esp: "ALL", sexo: "", ec: "" },
+              targetLbl: "Todos os participantes",
+              ts: Date.now(),
+              senderTab: "cantina_" + Date.now().toString(36)
+            };
+            const { data: row } = await sb.from("config").select("dados").eq("id", "esp-state").maybeSingle();
+            const dados = (row && row.dados && typeof row.dados === "object") ? { ...row.dados } : {};
+            const curAlerts = Array.isArray(dados.liveAlerts) ? dados.liveAlerts : [];
+            dados.liveAlerts = [alertObj, ...curAlerts].slice(0, 15);
+            await sb.from("config").upsert({ id: "esp-state", dados }, { onConflict: "id" });
+            const ch = sb.channel("esp-retiro-live");
+            await new Promise(res => {
+              let done = false;
+              const fin = () => { if (!done) { done = true; res(); } };
+              setTimeout(fin, 1800);
+              ch.subscribe(status => { if (status === "SUBSCRIBED") fin(); });
+            });
+            try { await ch.send({ type: "broadcast", event: "live_call", payload: alertObj }); } catch (_) {}
+            try { sb.removeChannel(ch); } catch (_) {}
+            if (st) { st.style.color = "var(--ok)"; st.textContent = "📡 Promoção enviada ao vivo para todos os celulares conectados!"; }
+          } catch (err) {
+            if (st) { st.style.color = "var(--er)"; st.textContent = "Erro ao enviar: " + (err.message || err); }
+          } finally {
+            btnLive.disabled = false;
+          }
+        });
+      }
+    })();
 
     document.getElementById("btnAbrirGuia").addEventListener("click", () => {
       const iframe = document.getElementById("iframeGuiaPdf");
