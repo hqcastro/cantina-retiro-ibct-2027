@@ -1156,7 +1156,7 @@
 
   </main>
   <footer class="app-footer">
-    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v37</b> (22/12/2026 · <code>cantina-retiro-pwa-v37-2026-12-22</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
+    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v38</b> (22/12/2026 · <code>cantina-retiro-pwa-v38-2026-12-22</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://cantina-retiro.ibct.org.br/</a></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a><span aria-hidden="true">·</span><a href="https://esportes-retiro.ibct.org.br/" target="_blank" rel="noopener">Esportes &amp; Megafone</a></div>
   </footer>
@@ -3331,6 +3331,7 @@
     solicitarAutenticacao(false);
 
     const PROMO_TPL_PADRAO = "🍿 *PROMOÇÃO DA CANTINA — RETIRO CRÊ SER 2027!* Passando para avisar que tem promoção especial agora no *Espaço da Cantina*: [descreva o item e valor aqui]. Aproveite e peça pelo App da Cantina ou direto no balcão! 😋🥤";
+    const _escPromo = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     function fecharModalPromoCantina() {
       const m = document.getElementById("modalPromoCantina");
       if (m) m.hidden = true;
@@ -3345,7 +3346,7 @@
       if (sel) {
         const prods = Array.isArray(estado.produtos) ? estado.produtos : [];
         sel.innerHTML = `<option value="">— Texto padrão da promoção —</option>` +
-          prods.map(p => `<option value="${esc(p.id)}">${esc(p.nome)} (${fmt(p.preco)})</option>`).join("");
+          prods.map(p => `<option value="${_escPromo(p.id)}">${_escPromo(p.nome)} (${moeda(p.preco)})</option>`).join("");
       }
       if (tit && !tit.value.trim()) tit.value = "🍿 Promoção da Cantina!";
       if (txt && !txt.value.trim()) txt.value = PROMO_TPL_PADRAO;
@@ -3368,7 +3369,7 @@
         sel.addEventListener("change", () => {
           const p = (estado.produtos || []).find(x => x.id === sel.value);
           if (!p) { txt.value = PROMO_TPL_PADRAO; return; }
-          txt.value = `🍿 *PROMOÇÃO DA CANTINA — RETIRO CRÊ SER 2027!* Acabou de sair *${p.nome}* por *${fmt(p.preco)}* no *Espaço da Cantina*! Venha aproveitar! 😋🥤`;
+          txt.value = `🍿 *PROMOÇÃO DA CANTINA — RETIRO CRÊ SER 2027!* Acabou de sair *${p.nome}* por *${moeda(p.preco)}* no *Espaço da Cantina*! Venha aproveitar! 😋🥤`;
         });
       }
       if (btnWa) {
@@ -3392,7 +3393,7 @@
             if (st) { st.style.color = "var(--er)"; st.textContent = "⚠️ Sem internet no momento para enviar ao vivo. Use 'Copiar p/ WhatsApp' quando tiver sinal."; }
             return;
           }
-          const sb = getSupabase();
+          const sb = getSbClient();
           if (!sb) {
             if (st) { st.style.color = "var(--er)"; st.textContent = "⚠️ Conexão com Supabase indisponível."; }
             return;
