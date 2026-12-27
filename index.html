@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Cantina — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Cantina v40 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#6A1609">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -631,6 +631,7 @@
     .fc-pill.ativo { background: var(--ac); color: #fff; border-color: var(--ac); font-weight: 700; }
 
     /* Auth Gate & Modal Guia */
+    body.auth-locked > header, body.auth-locked > main, body.auth-locked > footer.app-footer, body.auth-locked > .modal-edit-prod { display: none !important; }
     .auth-gate {
       position: fixed; inset: 0; z-index: 9999;
       background: rgba(15, 23, 42, 0.88);
@@ -843,7 +844,7 @@
 
   </style>
 </head>
-<body>
+<body class="auth-locked">
   <header class="top-hdr">
     <div class="hdr-inner">
       <div class="hd">
@@ -1156,9 +1157,8 @@
 
   </main>
   <footer class="app-footer">
-    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v38</b> (22/12/2026 · <code>cantina-retiro-pwa-v38-2026-12-22</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
+    <div><b>Cantina do Retiro — IBCT 2027</b> · Versão: <b>v40</b> (27/12/2026 · <code>cantina-retiro-pwa-v40-2026-12-27</code>) · <button type="button" id="btnLimparCache" class="btn-mini">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://cantina-retiro.ibct.org.br/</a></div>
-    <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a><span aria-hidden="true">·</span><a href="https://esportes-retiro.ibct.org.br/" target="_blank" rel="noopener">Esportes &amp; Megafone</a></div>
   </footer>
 
   <div id="modalEditarProduto" class="modal-edit-prod" hidden>
@@ -1545,12 +1545,17 @@
       }
       try {
         await processarFilaSync();
-        const { data, error } = await sb.from("config").select("id, dados").or("id.like.cnt-%,id.eq.eco_cache_epoch");
+        const { data, error } = await sb.from("config").select("id, dados").or("id.like.cnt-%,id.eq.eco_cache_epoch,id.eq.tesouraria");
         if (error) throw error;
         const rows = data || [];
         const epRow = rows.find(r => r.id === "eco_cache_epoch");
         if (epRow && epRow.dados && epRow.dados.epoch) {
           await verificarEcoCacheEpochCantina(epRow.dados.epoch);
+        }
+        const tsrRow = rows.find(r => r.id === "tesouraria");
+        if (tsrRow && tsrRow.dados && tsrRow.dados.pixCentavosCantina != null) {
+          const cVal = Number(tsrRow.dados.pixCentavosCantina);
+          if (!isNaN(cVal) && cVal >= 0 && cVal < 1) PIX_CANTINA_CENTAVOS = cVal;
         }
         const fila = obterFilaSync();
         const temProdsRemoto = rows.some(r => r.id === "cnt-prods");
@@ -1631,6 +1636,7 @@
           const s = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || "null");
           if (s && s.ok && s.operador) {
             operadorAtual = s.operador;
+            document.body.classList.remove("auth-locked");
             atualizarStatusSync();
             carregarDoSupabase();
             return;
@@ -1662,6 +1668,7 @@
         if (pin !== SUPABASE_PIN) return alert("PIN incorreto.");
         operadorAtual = nome;
         sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ ok: true, operador: nome }));
+        document.body.classList.remove("auth-locked");
         gate.remove();
         atualizarStatusSync();
         carregarDoSupabase();
@@ -1694,7 +1701,7 @@
 
     const PIX_CANTINA_CHAVE = "+5561992869501";
     const PIX_CANTINA_CHAVE_LEGIVEL = "(61) 99286-9501";
-    const PIX_CANTINA_CENTAVOS = 0.98;
+    let PIX_CANTINA_CENTAVOS = 0.98;
     function pixValCantina(v) {
       const cCents = Math.round(PIX_CANTINA_CENTAVOS * 100);
       const vCents = Math.max(0, Math.round((+v || 0) * 100));
@@ -2038,7 +2045,8 @@
       }
       estado.pessoas.forEach(p => {
         const conta = estado.contas.find(c => c.id === p.contaId);
-        const rotulo = `${p.nome} — ${conta ? conta.nome : ""}`;
+        const tagLiga = p.cantinaAuth === "N" ? " 🚫 [SEM AUTORIZ. CANTINA]" : "";
+        const rotulo = `${p.nome}${tagLiga} — ${conta ? conta.nome : ""}`;
         selPessoaRapida.add(new Option(rotulo, p.id));
       });
       if (pessoaAtual && estado.pessoas.some(p => p.id === pessoaAtual)) {
@@ -2165,6 +2173,17 @@
       });
     }
 
+    document.getElementById("pessoaComandaRapida").addEventListener("change", (e) => {
+      const p = estado.pessoas.find(x => x.id === e.target.value);
+      if (!p) return;
+      const conta = estado.contas.find(c => c.id === p.contaId);
+      if (p.cantinaAuth === "N") {
+        setLeitorStatus("err", `🚫 <b>ATENÇÃO (Ministério LIGA):</b> os pais/responsáveis <b>NÃO autorizaram</b> o consumo de <b>${p.nome}</b> na Cantina (${conta ? conta.nome : "Sem conta"}).`);
+      } else {
+        const stEl = document.getElementById("leitorStatus");
+        if (stEl && stEl.classList.contains("err") && stEl.innerHTML.includes("Ministério LIGA")) stEl.hidden = true;
+      }
+    });
     document.getElementById("btnLimparSelecao").addEventListener("click", limparSelecaoCardapio);
 
     document.getElementById("btnLancarSelecionados").addEventListener("click", () => {
@@ -2180,6 +2199,11 @@
 
       const conta = estado.contas.find(c => c.id === pessoa.contaId);
       const totalGeral = escolhidos.reduce((acc, x) => acc + x.pr.preco * x.sel.qtd, 0);
+
+      if (pessoa.cantinaAuth === "N") {
+        const liberarLiga = confirm(`🚫 ATENÇÃO — MINISTÉRIO LIGA (12–17 anos)\n\nOs pais/responsáveis de ${pessoa.nome} marcaram NÃO AUTORIZO consumo na Cantina.\n\nDeseja lançar esta venda mesmo assim (ex.: com autorização presencial dos pais/coordenação)?`);
+        if (!liberarLiga) return;
+      }
 
       if (conta && conta.modo === "pre-pago") {
         const resumo = calcularConta(conta.id);
@@ -2452,12 +2476,15 @@
         const d = row.dados || {};
         const nomeConta = String(d.resp || d.nome || row.id || "").trim();
         const telFam = String(d.tel || d.telefone || d.whatsapp || "").trim();
+        const _nzTrim = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
         const rawMembros = Array.isArray(d.membros) ? d.membros : [];
         const membrosAtivos = rawMembros
-          .filter(m => m && m.nome && !m.excluido && !m.naoParticipa)
+          .filter(m => m && m.nome && !m.excluido && !m.naoParticipa && !(d.respVai === "N" && _nzTrim(m.nome) === _nzTrim(d.resp)))
           .map(m => ({
             uid: String(m.uid || "").trim(),
             nome: String(m.nome).trim(),
+            idade: m.idade != null && m.idade !== "" ? Number(m.idade) : null,
+            cantinaAuth: String(m.cantinaAuth || "").trim().toUpperCase(),
             whatsapp: String(m.tel || m.telefone || m.whatsapp || telFam || "").trim()
           }));
         return {
@@ -2490,7 +2517,11 @@
         document.getElementById("pessoaComandaRapida").value = pessoa.id;
         const conta = estado.contas.find(c => c.id === pessoa.contaId);
         const tagP = pessoa.pulseiraUid && pessoa.pulseiraUid !== pessoa.id ? ` · Pulseira RT27-${pessoa.pulseiraUid}` : "";
-        setLeitorStatus("ok", `✅ Participante selecionado: <b>${pessoa.nome}</b> (${conta ? conta.nome : "Sem conta"}${tagP})`);
+        if (pessoa.cantinaAuth === "N") {
+          setLeitorStatus("err", `🚫 <b>ATENÇÃO (Ministério LIGA):</b> os pais/responsáveis <b>NÃO autorizaram</b> o consumo de <b>${pessoa.nome}</b> na Cantina (${conta ? conta.nome : "Sem conta"}${tagP}).`);
+        } else {
+          setLeitorStatus("ok", `✅ Participante selecionado: <b>${pessoa.nome}</b> (${conta ? conta.nome : "Sem conta"}${tagP})`);
+        }
         const inp = document.getElementById("buscaComandaCodigo");
         if (inp) inp.value = "";
         return true;
@@ -2516,7 +2547,11 @@
             const pNova = encontrarPessoaPorCodigo(achouMem.uid);
             if (pNova) {
               document.getElementById("pessoaComandaRapida").value = pNova.id;
-              setLeitorStatus("ok", `✅ Importado e selecionado: <b>${pNova.nome}</b> (Pulseira RT27-${achouMem.uid})`);
+              if (pNova.cantinaAuth === "N") {
+                setLeitorStatus("err", `🚫 <b>ATENÇÃO (Ministério LIGA):</b> <b>${pNova.nome}</b> importado, mas os pais <b>NÃO autorizaram</b> consumo na Cantina (Pulseira RT27-${achouMem.uid}).`);
+              } else {
+                setLeitorStatus("ok", `✅ Importado e selecionado: <b>${pNova.nome}</b> (Pulseira RT27-${achouMem.uid})`);
+              }
             }
           });
           return false;
@@ -2712,11 +2747,15 @@
               id: uidOficial || novoId("P"),
               pulseiraUid: uidOficial || "",
               nome: nomeP,
+              idade: m.idade ?? null,
+              cantinaAuth: m.cantinaAuth || "",
               whatsapp: whatsP,
               contaId: conta.id
             });
             novasPessoas++;
           } else {
+            if (m.idade != null) pessoa.idade = m.idade;
+            if (m.cantinaAuth) pessoa.cantinaAuth = m.cantinaAuth;
             if (uidOficial && normCodigoQR(pessoa.id) !== normCodigoQR(uidOficial) && normCodigoQR(pessoa.pulseiraUid) !== normCodigoQR(uidOficial)) {
               pessoa.pulseiraUid = uidOficial;
               pulseirasConsolidadas++;
